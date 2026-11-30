@@ -10,15 +10,15 @@
 <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script>window.SG_BUILD='20261130205304';</script>
-<script src="../shared/versao.js?v=20261130205304"></script>
-<script src="../shared/config.js?v=20261130205304"></script>
-<script src="../shared/seed.js?v=20261130205304"></script>
-<script src="../shared/biblioteca.js?v=20261130205304"></script>
-<script src="../shared/core.js?v=20261130205304"></script>
+<script>window.SG_BUILD='20261130205424';</script>
+<script src="../shared/versao.js?v=20261130205424"></script>
+<script src="../shared/config.js?v=20261130205424"></script>
+<script src="../shared/seed.js?v=20261130205424"></script>
+<script src="../shared/biblioteca.js?v=20261130205424"></script>
+<script src="../shared/core.js?v=20261130205424"></script>
 <script src="../assets/excel-export.js"></script>
 <script src="../assets/pdf-export.js"></script>
-<script src="../shared/remote.js?v=20261130205304"></script>
+<script src="../shared/remote.js?v=20261130205424"></script>
 <style>
 /* ============================================================
    SURREAL — Painel de gestão (PC). OneSpot · 16/10/2026
@@ -342,10 +342,10 @@ body.claro .app{border:0;box-shadow:none;}
 .card,.kpi,.btn,.inp,.seg,.seg button,.dimb,.busca,.mk div,.m-card,.ms-panel,.rfl,.tsel,.pendb,.ms-btn,.s-item,.lin,.gcard,.twrap{border-radius:0 !important;}
 .card,.kpi,.gcard{background:var(--card);border:1px solid var(--card-brd);box-shadow:none;}
 /* 3. menu lateral 264 px, sólido, filete à direita */
-.side{width:224px;flex:0 0 224px;background:var(--side);border-right:1px solid var(--card-brd);backdrop-filter:none;padding:16px 10px 10px;}
-.s-logo{padding:2px 8px 12px;} .s-logo img{width:118px;}
-.s-sec{font-size:9px;letter-spacing:1.6px;color:var(--txt3);padding:12px 10px 4px;}
-.s-item{padding:6px 10px;font-size:12.5px;font-weight:500;color:var(--txt2);}
+.side{width:280px;flex:0 0 280px;background:var(--side);border-right:1px solid var(--card-brd);backdrop-filter:none;padding:20px 14px 14px;}
+.s-logo{padding:2px 10px 16px;} .s-logo img{width:150px;}
+.s-sec{font-size:9px;letter-spacing:1.6px;color:var(--txt3);padding:16px 12px 6px;}
+.s-item{padding:8px 12px;font-size:13px;font-weight:500;color:var(--txt2);}
 .s-item.on{background:var(--hover);color:var(--txt);font-weight:600;}
 .s-item svg{width:15px;height:15px;color:var(--acc);} body.claro .s-item svg{color:var(--acc);}
 .s-user .av{border-radius:50% !important;background:var(--acc);color:#fff;}
@@ -406,8 +406,20 @@ table.dre.dmes td.sel{background:var(--hover);}
 .m-card{background:var(--pop);border:1px solid var(--card-brd);box-shadow:0 10px 28px rgba(0,0,0,.35);}
 /* ajustes finais: rótulo do card pode quebrar em 2 linhas; itens do menu numa linha só; última linha de total com fundo */
 .kpi .kl{white-space:normal;overflow:visible;line-height:1.25;}
-.side{width:236px;flex:0 0 236px;} .s-item{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.s-item{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 table.dre tbody tr.total:last-child td{background:var(--cabec) !important;}
+/* usuário no rodapé do menu: nome numa linha */
+.s-user b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+/* telas baixas (notebook 1366×768): mesmas regras, medidas menores, para a página não rolar */
+@media (max-height:820px){
+  .top{padding:16px 28px 0;} .top h1{font-size:30px;} .top .sub{margin-top:4px;}
+  .view{padding:8px 28px 20px;gap:10px;} .split,.kpis,.gr2,.pilha{gap:10px;}
+  .kpi{min-height:96px;padding:10px 16px 8px;} .kpi .kv{font-size:24px;} .hv{font-size:24px;margin:2px 0;}
+  .kpis.hdk .kpi{min-height:58px;padding:8px 14px 6px;} .kpis.hdk .kpi .kv{font-size:18px;}
+  table.dre td{padding:7px 12px;} table.dre thead th{padding:7px 12px;}
+  .s-item{padding:5px 12px;} .s-sec{padding:10px 12px 4px;}
+  .kpis:not(.hdk):not(.k6) .kpi{min-height:84px;}
+}
 /* 9. valor principal sempre na cor do texto; verde/vermelho só no desvio e na margem */
 .hv,.hv *,.kpi .kv,.kpi .kv *,.hd b,.hd b *{color:var(--txt) !important;}
 /* 8. símbolo da marca ao fundo: uma vez, grande, à direita, atravessando os cards */
