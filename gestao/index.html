@@ -10,15 +10,15 @@
 <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script>window.SG_BUILD='20261130195920';</script>
-<script src="../shared/versao.js?v=20261130195920"></script>
-<script src="../shared/config.js?v=20261130195920"></script>
-<script src="../shared/seed.js?v=20261130195920"></script>
-<script src="../shared/biblioteca.js?v=20261130195920"></script>
-<script src="../shared/core.js?v=20261130195920"></script>
+<script>window.SG_BUILD='20261130200520';</script>
+<script src="../shared/versao.js?v=20261130200520"></script>
+<script src="../shared/config.js?v=20261130200520"></script>
+<script src="../shared/seed.js?v=20261130200520"></script>
+<script src="../shared/biblioteca.js?v=20261130200520"></script>
+<script src="../shared/core.js?v=20261130200520"></script>
 <script src="../assets/excel-export.js"></script>
 <script src="../assets/pdf-export.js"></script>
-<script src="../shared/remote.js?v=20261130195920"></script>
+<script src="../shared/remote.js?v=20261130200520"></script>
 <style>
 /* ============================================================
    SURREAL — Painel de gestão (PC). OneSpot · 16/10/2026
@@ -179,6 +179,15 @@ table.dre.sim th,table.dre.sim td{padding-left:6px;padding-right:6px;}
 .pilha > .kpi{flex:1 1 0;min-height:0;}
 table.dre.dmes{font-size:11px;} table.dre.dmes td,table.dre.dmes th{padding:7px 7px;} table.dre.dmes td.conta{min-width:200px;}
 table.dre.dmes th.sel{color:var(--acc2);} table.dre.dmes td.sel{background:rgba(91,155,255,.07);}
+/* DRE mês a mês no padrão das tabelas: cabeçalho com fundo, sem zebra; totais só em negrito com filete; último total (lucro líquido) com fundo */
+table.dre.dmes thead th{background:var(--cabec);color:var(--txt2);border-bottom:1px solid var(--card-brd);}
+table.dre.dmes tbody tr:nth-child(even) td,body.claro table.dre.dmes tbody tr:nth-child(even) td{background:transparent;}
+table.dre.dmes tr.total td{background:transparent;border-top:1px solid var(--card-brd);border-bottom:1px solid var(--card-brd);}
+table.dre.dmes tr.total.fim td{background:var(--cabec);}
+table.dre.dmes tr.grp td{font-weight:600;}
+table.dre.dmes tbody tr:hover td{background:var(--hover);}
+table.dre.dmes td.sel{background:rgba(91,155,255,.07);}
+table.dre.dmes tr.total td.sel,table.dre.dmes tr.total.fim td.sel{background:rgba(91,155,255,.12);}
 #tSim td.conta{white-space:nowrap;} #tSim th,#tSim td{padding-left:8px;padding-right:8px;} #tSim td.conta .cl{max-width:190px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 table.dre.sim th:first-child,table.dre.sim td:first-child{padding-left:10px;}
 table.dre th .ar{opacity:.6;margin-left:4px;color:var(--acc2);}
@@ -765,7 +774,7 @@ VIEWS.dre=function(){
   var fm=function(l,v){ if(v==null) return '<span class="muted">—</span>'; if(Math.abs(v)<0.005) return '<span class="muted">—</span>'; return l.cor?'<span class="'+(v>=0?'cg':'cr')+'">'+fmtR(v)+'</span>':fmtR(v); };
   var thM=an.map(function(m,i){ return '<th class="num'+(F.per.has(m)?' sel':'')+'">'+SG.MES3[i]+'</th>'; }).join('');
   var body=L.filter(function(l){ return !l.de || DREG[l.de]; }).map(function(l){
-    var sub2=l.sub||l.de, cls=[l.tot?'total':'', l.grp?'grp':'', (l.det||l.grp)?'clk':''].join(' ').trim();
+    var sub2=l.sub||l.de, cls=[l.tot?'total':'', l.tot&&/lucro l[ií]quido/i.test(l.n)?'fim':'', l.grp?'grp':'', (l.det||l.grp)?'clk':''].join(' ').trim();
     var clk=l.grp?' onclick="DREG[\''+l.grp+'\']=!DREG[\''+l.grp+'\'];render()" title="Clique para abrir/fechar"':l.det?' onclick="dreDetPC(\''+l.det+'\''+(l.pk?',\''+esc(l.pk).replace(/'/g,'')+'\'':'')+')" title="Clique para ver o detalhe do período filtrado"':'';
     var y=l.f(Y), py=l.semPct||!Y.rec?'—':l.cor?'<span class="'+corMg(y/Y.rec)+'">'+SG.pct(y/Y.rec,1)+'</span>':SG.pct(Math.abs(y)/Y.rec,1);
     return '<tr'+(cls?' class="'+cls+'"':'')+(l.tot?' style="position:static"':'')+clk+'><td class="conta"'+(sub2?' style="padding-left:24px;font-weight:500;color:var(--txt2)"':l.info?' style="font-weight:500;color:var(--txt3);font-style:italic"':'')+'>'+(l.grp?'<span class="ar" style="margin:0 6px 0 0">'+(DREG[l.grp]?'▾':'▸')+'</span>':'')+esc(l.n)+'</td>'
