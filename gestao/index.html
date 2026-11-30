@@ -10,15 +10,15 @@
 <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script>window.SG_BUILD='20261130203721';</script>
-<script src="../shared/versao.js?v=20261130203721"></script>
-<script src="../shared/config.js?v=20261130203721"></script>
-<script src="../shared/seed.js?v=20261130203721"></script>
-<script src="../shared/biblioteca.js?v=20261130203721"></script>
-<script src="../shared/core.js?v=20261130203721"></script>
+<script>window.SG_BUILD='20261130204039';</script>
+<script src="../shared/versao.js?v=20261130204039"></script>
+<script src="../shared/config.js?v=20261130204039"></script>
+<script src="../shared/seed.js?v=20261130204039"></script>
+<script src="../shared/biblioteca.js?v=20261130204039"></script>
+<script src="../shared/core.js?v=20261130204039"></script>
 <script src="../assets/excel-export.js"></script>
 <script src="../assets/pdf-export.js"></script>
-<script src="../shared/remote.js?v=20261130203721"></script>
+<script src="../shared/remote.js?v=20261130204039"></script>
 <style>
 /* ============================================================
    SURREAL — Painel de gestão (PC). OneSpot · 16/10/2026
@@ -364,7 +364,6 @@ body.claro .app{border:0;box-shadow:none;}
 .view{padding:10px 28px 28px;gap:12px;}
 .split,.kpis,.gr2,.pilha{gap:12px;}
 /* 4. cards de número */
-.kpis{grid-template-columns:repeat(auto-fit,minmax(0,1fr));grid-auto-flow:column;}
 .kpi{padding:16px 20px 14px;min-height:138px;}
 .kpi .kl{font-size:13px;font-weight:500;color:var(--txt2);text-transform:none;letter-spacing:0;}
 .kpi .kv{font-size:30px;font-weight:800;color:var(--txt);line-height:1.1;padding:4px 0 3px;margin-top:0;}
@@ -403,7 +402,7 @@ table.dre.dmes td.sel{background:var(--hover);}
 .hv,.hv *,.kpi .kv,.kpi .kv *,.hd b,.hd b *{color:var(--txt) !important;}
 /* 8. símbolo da marca ao fundo: uma vez, grande, à direita, atravessando os cards */
 .board{position:relative;overflow:hidden;}
-.board::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;opacity:.055;background:url(../img/simbolo-branco.png) no-repeat right 36px center/auto 92%;}
+.board::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;opacity:.055;background:url(../img/simbolo-branco.png) no-repeat right -70px center/auto 86%;}
 body.claro .board::after{background-image:url(../img/simbolo-navy.png);opacity:.06;}
 .top,.view{position:relative;z-index:1;}
 </style>
@@ -826,22 +825,13 @@ VIEWS.dreG=function(){
   var pc=function(v){ return r?SG.pct(Math.abs(v)/r,1)+' da receita':'—'; };
   var sg=function(v){ return v>=0?'cg':'cr'; };
   var h='<div class="hero"><div><div class="hl">Lucro líquido · '+perTxt()+'</div><div class="hv">'+SG.brl(A.res)+'</div><div class="tsub"><span class="'+corMg(r?A.res/r:null)+'">'+(r?SG.pct(A.res/r,1):'—')+'</span> de margem líquida · '+A.potes+' potes vendidos</div></div></div>';
-  /* fileira 1: da receita à margem de contribuição */
+  /* 4 cards executivos: da receita às despesas; o lucro líquido é o hero */
+  var orcT=SG.indiretosMes()*ms.length, dv=A.despT-orcT;
   h+='<div class="kpis">'
     + kpi('Receita bruta', SG.brl(A.bruta), A.potes+' potes · ticket '+(A.potes?SG.brl(A.bruta/A.potes):'—'))
     + kpi('Receita líquida', SG.brl(A.liq), 'deduções '+SG.brl(A.ded)+' · '+pc(A.ded))
     + kpi('Lucro bruto', SG.brl(A.bruto), 'CMV '+SG.brl(A.cmv)+' · '+pc(A.cmv)+' · margem <span class="'+corMg(r?A.bruto/r:null)+'">'+(r?SG.pct(A.bruto/r,1):'—')+'</span>')
-    + kpi('Margem de contribuição', SG.brl(A.mc), 'variáveis de venda '+SG.brl(A.kit)+' · <span class="'+corMg(r?A.mc/r:null)+'">'+(r?SG.pct(A.mc/r,1):'—')+'</span> da receita')
-    + '</div>';
-  /* fileira 2: despesas operacionais (OBZ) × orçado, resultado, retiradas e os maiores pacotes */
-  var orcM=SG.obzPorPacote(), nM=ms.length, orcT=SG.indiretosMes()*nM, dv=A.despT-orcT;
-  var pks=Object.keys(A.desp||{}).map(function(k){ return {k:k, v:A.desp[k], o:(orcM[k]||0)*nM}; }).sort(function(x,y){ return y.v-x.v; });
-  var top=pks.slice(0,2).map(function(x){ var d=x.v-x.o; return kpi(esc(x.k), SG.brl(x.v), pc(x.v)+(x.o?' · orç. '+SG.brl(x.o)+' · <span class="'+(d>0.005?'cr':'cg')+'">'+(d>0?'▲ ':'▼ ')+SG.brl(Math.abs(d))+'</span>':' · sem orçamento')); }).join('');
-  h+='<div class="kpis">'
     + kpi('Despesas operacionais (OBZ)', SG.brl(A.despT), pc(A.despT)+(orcT?' · orç. '+SG.brl(orcT)+' · <span class="'+(dv>0.005?'cr':'cg')+'">'+(dv>0?'▲ ':'▼ ')+SG.brl(Math.abs(dv))+'</span>':' · sem orçamento'))
-    + kpi('Resultado operacional', SG.brl(A.oper), 'margem operacional <span class="'+corMg(r?A.oper/r:null)+'">'+(r?SG.pct(A.oper/r,1):'—')+'</span>'+((A.fin+A.ir)?' · financeiro e IR '+SG.brl(A.fin+A.ir):''))
-    + kpi('Retiradas no período', SG.brl(A.retiradas), 'fora do resultado · '+(A.res?SG.pct(A.retiradas/Math.max(A.res,1e-9),0)+' do lucro líquido':'—'))
-    + (top||kpi('Maior pacote OBZ','—','sem despesa no período'))
     + '</div>';
   var k=DRE_SERIE[V.dreL]?V.dreL:'res', u=V.dreU==='pct'?'pct':'rs', S=DRE_SERIE[k];
   var dims='<div class="dims">'+Object.keys(DRE_SERIE).map(function(x){ return '<button class="dimb'+(x===k?' on':'')+'" onclick="V.dreL=\''+x+'\';render()">'+DRE_SERIE[x][0]+'</button>'; }).join('')+'</div>';
