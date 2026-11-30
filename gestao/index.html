@@ -10,15 +10,15 @@
 <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script>window.SG_BUILD='20261130205102';</script>
-<script src="../shared/versao.js?v=20261130205102"></script>
-<script src="../shared/config.js?v=20261130205102"></script>
-<script src="../shared/seed.js?v=20261130205102"></script>
-<script src="../shared/biblioteca.js?v=20261130205102"></script>
-<script src="../shared/core.js?v=20261130205102"></script>
+<script>window.SG_BUILD='20261130205304';</script>
+<script src="../shared/versao.js?v=20261130205304"></script>
+<script src="../shared/config.js?v=20261130205304"></script>
+<script src="../shared/seed.js?v=20261130205304"></script>
+<script src="../shared/biblioteca.js?v=20261130205304"></script>
+<script src="../shared/core.js?v=20261130205304"></script>
 <script src="../assets/excel-export.js"></script>
 <script src="../assets/pdf-export.js"></script>
-<script src="../shared/remote.js?v=20261130205102"></script>
+<script src="../shared/remote.js?v=20261130205304"></script>
 <style>
 /* ============================================================
    SURREAL — Painel de gestão (PC). OneSpot · 16/10/2026
@@ -372,9 +372,11 @@ body.claro .app{border:0;box-shadow:none;}
 .hv{font-size:30px;font-weight:800;letter-spacing:-.4px;color:var(--txt);}
 .hd div{font-size:12.5px;color:var(--txt2);} .hd b{color:var(--txt);}
 .mk div{background:var(--card);border:1px solid var(--card-brd);}
-/* 4b. fileiras de cards: sempre colunas iguais, quantas forem; cards de apoio (hd/margens) compactos */
-.kpis{grid-template-columns:repeat(auto-fit,minmax(0,1fr));grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);}
-.kpis.hdk .kpi,.kpis.k6 .kpi{min-height:80px;padding:10px 16px 8px;} .kpis.hdk,.kpis.k6{flex:0 0 auto;} .kpis.hdk .kpi .kv,.kpis.k6 .kpi .kv{font-size:22px;} .kpis.hdk .kpi .kv b{font-size:inherit;font-weight:inherit;display:inline;margin:0;} .kpis.k6 .kpi .km{padding-top:4px;}
+/* 4b. fileiras de cards: colunas iguais e explícitas; nunca passam da largura */
+.kpis{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-flow:row;}
+.kpis.k6{grid-template-columns:repeat(6,minmax(0,1fr));flex:0 0 auto;}
+.kpis.hdk{flex:0 0 auto;} .kpis.hdk .kpi{min-height:80px;padding:10px 16px 8px;} .kpis.hdk .kpi .kv{font-size:22px;} .kpis.hdk .kpi .kv b{font-size:inherit;font-weight:inherit;display:inline;margin:0;}
+.kpi .ks{font-size:11px;font-weight:500;color:var(--txt3);}
 /* 5. gráficos e tabelas de análise: em card (mesmo fundo e filete dos cards de número) */
 .gcard,.card.gcard{background:var(--card);border:1px solid var(--card-brd);padding:12px 16px 10px;}
 .card.tsec{background:var(--card);border:1px solid var(--card-brd);padding:12px 16px 12px;}
@@ -389,7 +391,7 @@ table.dre td.conta{font-weight:600;}
 table.dre tbody tr:nth-child(even) td,body.claro table.dre tbody tr:nth-child(even) td{background:transparent;}
 table.dre tbody tr:hover td{background:var(--hover);}
 table.dre .sep-l{border-left:0;padding-left:18px;}
-table.dre tr.total td{background:transparent;border-top:1px solid var(--card-brd);font-weight:700;}
+table.dre tr.total td{background:transparent;border-top:1px solid var(--card-brd);font-weight:700;position:static;}
 table.dre tbody tr.total:last-child td,table.dre.dmes tr.total.fim td,table.dre tr.total.fim td{background:var(--cabec);font-weight:700;}
 table.dre.dmes td.sel{background:var(--hover);}
 .cg{color:var(--verde);font-weight:700;} .cr{color:var(--vermelho);font-weight:700;}
@@ -402,6 +404,10 @@ table.dre.dmes td.sel{background:var(--hover);}
 .seg{background:transparent;border:1px solid var(--card-brd);padding:0;gap:0;} .seg button{color:var(--txt2);} .seg button.on{background:var(--acc);color:#fff;}
 .dimb{border:1px solid var(--card-brd);color:var(--txt2);} .dimb.on{background:var(--acc);color:#fff;border-color:var(--acc);}
 .m-card{background:var(--pop);border:1px solid var(--card-brd);box-shadow:0 10px 28px rgba(0,0,0,.35);}
+/* ajustes finais: rótulo do card pode quebrar em 2 linhas; itens do menu numa linha só; última linha de total com fundo */
+.kpi .kl{white-space:normal;overflow:visible;line-height:1.25;}
+.side{width:236px;flex:0 0 236px;} .s-item{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+table.dre tbody tr.total:last-child td{background:var(--cabec) !important;}
 /* 9. valor principal sempre na cor do texto; verde/vermelho só no desvio e na margem */
 .hv,.hv *,.kpi .kv,.kpi .kv *,.hd b,.hd b *{color:var(--txt) !important;}
 /* 8. símbolo da marca ao fundo: uma vez, grande, à direita, atravessando os cards */
@@ -511,7 +517,7 @@ function render(){
 function padronizaHero(){
   var hd=document.querySelector('#view .hero .hd'); if(!hd) return;
   var itens=[].slice.call(hd.children).map(function(d){ var b=d.querySelector('b'); var val=b?b.outerHTML:''; var lbl=d.childNodes[0]&&d.childNodes[0].nodeType===3?d.childNodes[0].textContent.trim():d.textContent.trim(); return '<div class="kpi"><div class="kl">'+esc(lbl)+'</div><div class="kv">'+val+'</div></div>'; });
-  var row=document.createElement('div'); row.className='kpis hdk'; row.innerHTML=itens.join('');
+  var row=document.createElement('div'); row.className='kpis hdk'; row.style.gridTemplateColumns='repeat('+itens.length+',minmax(0,1fr))'; row.innerHTML=itens.join('');
   var hero=hd.closest('.hero'); hd.remove(); hero.classList.remove('col'); hero.insertAdjacentElement('afterend',row);
 }
 function sub(t){ $('tsub').textContent=t||''; }
@@ -837,18 +843,10 @@ VIEWS.dreG=function(){
   var pc=function(v){ return r?SG.pct(Math.abs(v)/r,1)+' da receita':'—'; };
   var sg=function(v){ return v>=0?'cg':'cr'; };
   var h='<div class="hero"><div><div class="hl">Lucro líquido · '+perTxt()+'</div><div class="hv">'+SG.brl(A.res)+'</div><div class="tsub"><span class="'+corMg(r?A.res/r:null)+'">'+(r?SG.pct(A.res/r,1):'—')+'</span> de margem líquida · '+A.potes+' potes vendidos</div></div></div>';
-  /* 4 cards executivos: da receita às despesas; o lucro líquido é o hero */
-  var orcT=SG.indiretosMes()*ms.length, dv=A.despT-orcT;
-  h+='<div class="kpis">'
-    + kpi('Receita bruta', SG.brl(A.bruta), A.potes+' potes · ticket '+(A.potes?SG.brl(A.bruta/A.potes):'—'))
-    + kpi('Receita líquida', SG.brl(A.liq), 'deduções '+SG.brl(A.ded)+' · '+pc(A.ded))
-    + kpi('Lucro bruto', SG.brl(A.bruto), 'CMV '+SG.brl(A.cmv)+' · '+pc(A.cmv)+' · margem <span class="'+corMg(r?A.bruto/r:null)+'">'+(r?SG.pct(A.bruto/r,1):'—')+'</span>')
-    + kpi('Despesas operacionais (OBZ)', SG.brl(A.despT), pc(A.despT)+(orcT?' · orç. '+SG.brl(orcT)+' · <span class="'+(dv>0.005?'cr':'cg')+'">'+(dv>0?'▲ ':'▼ ')+SG.brl(Math.abs(dv))+'</span>':' · sem orçamento'))
-    + '</div>';
+  h+=margensDRE(A, dreMeses(anoMeses(ym)));
   var k=DRE_SERIE[V.dreL]?V.dreL:'res', u=V.dreU==='pct'?'pct':'rs', S=DRE_SERIE[k];
   var dims='<div class="dims">'+Object.keys(DRE_SERIE).map(function(x){ return '<button class="dimb'+(x===k?' on':'')+'" onclick="V.dreL=\''+x+'\';render()">'+DRE_SERIE[x][0]+'</button>'; }).join('')+'</div>';
   var uni='<div class="dims"><button class="dimb'+(u==='rs'?' on':'')+'" onclick="V.dreU=\'rs\';render()">R$</button><button class="dimb'+(u==='pct'?' on':'')+'" onclick="V.dreU=\'pct\';render()">% receita</button></div>';
-  h+='<div class="sec2" style="padding:0">Margens · % da receita · período e ano '+ano+'</div>'+margensDRE(A, dreMeses(anoMeses(ym)));
   h+='<div class="split" style="grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)"><div class="card gcard comcard" style="min-height:0"><div style="display:flex;align-items:flex-start;gap:8px"><div class="gtit" style="flex:1">'+S[0]+' · Mensal</div>'+uni+'</div>'
     + '<div class="gsub">'+ano+' · competência · escolha a linha do DRE</div><div style="margin:8px 0 2px">'+dims+'</div><div class="gcv"><canvas id="gDreG"></canvas></div></div>'
     + '<div class="card tsec comcard" style="min-height:0"><div class="thead-row"><div class="ttit">Top 15 gastos</div><div class="tsub">'+perTxt()+' · % sobre o total de gastos do DRE ('+SG.brl(SG.gastosDRE(ms).total)+')</div></div><div class="twrap">'+top10Gastos(ms)+'</div></div></div>';
@@ -861,8 +859,8 @@ VIEWS.dreG=function(){
 
 function margensDRE(A, Y){
   var M=[['CMV',function(o){return o.cmv;},1],['Margem bruta',function(o){return o.bruto;}],['Margem de contribuição',function(o){return o.mc;}],['Despesas operacionais',function(o){return o.despT;},1],['Margem operacional',function(o){return o.oper;}],['Margem líquida',function(o){return o.res;}]];
-  var c=function(x,o){ if(!o.rec) return '—'; var m=x[1](o)/o.rec; return x[2]?SG.pct(m,1):'<span class="'+corMg(m)+'">'+SG.pct(m,1)+'</span>'; };
-  return '<div class="kpis k6">'+M.map(function(x){ return kpi(x[0], c(x,A), 'ano acumulado '+c(x,Y)); }).join('')+'</div>';
+  var c=function(x,o,cor){ if(!o.rec) return '—'; var m=x[1](o)/o.rec; return x[2]||!cor?SG.pct(m,1):'<span class="'+corMg(m)+'">'+SG.pct(m,1)+'</span>'; };
+  return '<div class="kpis k6">'+M.map(function(x){ return '<div class="kpi"><div class="kl">'+x[0]+'</div><div class="kv">'+c(x,A,false)+'</div><div class="ks">'+SG.brl(x[1](A))+'</div><div class="km">Ano '+c(x,Y,true)+'</div></div>'; }).join('')+'</div>';
 }
 /* DRE — tabela: linhas do DRE × meses do ano + Ano. Clique no grupo abre/fecha; clique na linha abre o detalhe do período filtrado */
 VIEWS.dre=function(){
