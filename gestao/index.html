@@ -10,15 +10,15 @@
 <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script>window.SG_BUILD='20261130200927';</script>
-<script src="../shared/versao.js?v=20261130200927"></script>
-<script src="../shared/config.js?v=20261130200927"></script>
-<script src="../shared/seed.js?v=20261130200927"></script>
-<script src="../shared/biblioteca.js?v=20261130200927"></script>
-<script src="../shared/core.js?v=20261130200927"></script>
+<script>window.SG_BUILD='20261130201232';</script>
+<script src="../shared/versao.js?v=20261130201232"></script>
+<script src="../shared/config.js?v=20261130201232"></script>
+<script src="../shared/seed.js?v=20261130201232"></script>
+<script src="../shared/biblioteca.js?v=20261130201232"></script>
+<script src="../shared/core.js?v=20261130201232"></script>
 <script src="../assets/excel-export.js"></script>
 <script src="../assets/pdf-export.js"></script>
-<script src="../shared/remote.js?v=20261130200927"></script>
+<script src="../shared/remote.js?v=20261130201232"></script>
 <style>
 /* ============================================================
    SURREAL — Painel de gestão (PC). OneSpot · 16/10/2026
@@ -1101,7 +1101,7 @@ VIEWS.ordens=function(){
   sub('O que a cozinha precisa produzir · ao concluir, a ordem vira lotes de Produção (baixa insumos e sobe os potes)');
   var ls=D().ordens.slice().sort(function(a,b){ return (a.status===b.status?0:a.status==='aberta'?-1:1)||(a.data<b.data?1:-1); }).filter(function(o){ return qOk('ord',[o.obs].concat(o.itens.map(function(i){var p=SG.produto(i.produto);return p?p.nome:'';}))); });
   var ab=D().ordens.filter(function(o){return o.status!=='concluida';}).length, sug=SG.opSugerir(), sq=sug.reduce(function(s,i){return s+i.qtd;},0);
-  $('view').innerHTML=cadastro(ls.length+' ordens · '+ab+' em aberto'+(sq?' · <span class="amb">'+sq+' potes pedidos sem estoque</span>':''), busca('ord','Sabor ou observação…'), (sq?'<button class="btn sm" onclick="abrirOrdem(null,true)">Sugerir pelos pedidos</button>':'')+btNovo('Nova ordem','abrirOrdem(null)'),
+  $('view').innerHTML=cadastro(ls.length+' ordens · '+ab+' em aberto'+(sq?' · <span class="amb">'+sq+' potes a repor (pedidos + mínimos)</span>':''), busca('ord','Sabor ou observação…'), (sq?'<button class="btn sm" onclick="abrirOrdem(null,true)">Sugerir reposição</button>':'')+btNovo('Nova ordem','abrirOrdem(null)'),
     tabela('tOrd',[
       {t:'Data',f:function(o){return SG.dataBR(o.data);},s:function(o){return o.data;}},
       {t:'Situação',f:function(o){return o.status==='concluida'?'<span class="st vd">concluída '+SG.dataBR(o.concluidaEm)+'</span>':'<span class="st am">a produzir</span>';},s:function(o){return o.status;}},
@@ -1118,7 +1118,7 @@ function abrirOrdem(id, sugerir){
   OP=o?JSON.parse(JSON.stringify(o)):{id:null,data:SG.hoje(),status:'aberta',obs:'',itens:sugerir?SG.opSugerir():[]};
   var ro=OP.status==='concluida';
   var dados='<div class="frow"><div class="fld"><label>Data</label><input class="inp" type="date" id="opData" value="'+OP.data+'"'+(ro?' disabled':'')+'></div><div class="fld" style="flex:2"><label>Observações</label><input class="inp" id="opObs" value="'+esc(OP.obs||'')+'" placeholder="ex.: feira de sábado"'+(ro?' disabled':'')+'></div></div>'
-    + '<div class="sec2" style="display:flex;align-items:center;gap:8px">Sabores e potes'+(ro?'':'<span style="margin-left:auto;display:flex;gap:6px"><button class="btn sm" onclick="opSugere()" title="Pedidos a entregar menos potes prontos">Sugerir pelos pedidos</button><button class="btn pri sm" onclick="opAddLinha()">'+ic('mais')+'Sabor</button></span>')+'</div>'
+    + '<div class="sec2" style="display:flex;align-items:center;gap:8px">Sabores e potes'+(ro?'':'<span style="margin-left:auto;display:flex;gap:6px"><button class="btn sm" onclick="opSugere()" title="Pedidos a entregar + estoque mínimo − potes prontos">Sugerir reposição</button><button class="btn pri sm" onclick="opAddLinha()">'+ic('mais')+'Sabor</button></span>')+'</div>'
     + '<div id="opItens"></div><div class="erro" id="opErro"></div>';
   var foot=ro?'<button class="btn" onclick="fecharModal()">Fechar</button>'
     : (o?'<button class="btn warn" onclick="apagaReg(\'ordens\',\''+o.id+'\',\'Excluir esta ordem?\')">Excluir</button>':'')+'<span style="margin-right:auto"></span><button class="btn" onclick="fecharModal()">Cancelar</button>'+(o?'<button class="btn" onclick="opConcluir()">'+ic('ok')+'Concluir produção</button>':'')+'<button class="btn pri" onclick="salvaOrdem()">Salvar</button>';
@@ -1126,7 +1126,7 @@ function abrirOrdem(id, sugerir){
   opPinta();
 }
 function opAddLinha(){ var ps=SG.produtosAtivos().filter(function(p){return p.receita;}), t=SG.tamanhosAtivos()[0]; if(!ps.length) return; OP.itens.push({produto:ps[0].id, tam:t?t.id:null, qtd:1}); opPinta(); }
-function opSugere(){ var s=SG.opSugerir(); if(!s.length){ toast('Nenhum pedido a entregar sem estoque'); return; } s.forEach(function(i){ var ex=OP.itens.filter(function(x){return x.produto===i.produto&&x.tam===i.tam;})[0]; if(ex) ex.qtd=Math.max(ex.qtd,i.qtd); else OP.itens.push(i); }); opPinta(); }
+function opSugere(){ var s=SG.opSugerir(); if(!s.length){ toast('Nada a repor: pedidos e mínimos cobertos pelo estoque'); return; } s.forEach(function(i){ var ex=OP.itens.filter(function(x){return x.produto===i.produto&&x.tam===i.tam;})[0]; if(ex) ex.qtd=Math.max(ex.qtd,i.qtd); else OP.itens.push(i); }); opPinta(); }
 function opSet(k,campo,v){ OP.itens[k][campo]=campo==='qtd'?(numIn(v)||0):v; opPinta(campo==='qtd'); }
 function opDel(k){ OP.itens.splice(k,1); opPinta(); }
 function opPinta(soNec){
@@ -1579,12 +1579,13 @@ VIEWS.produtos=function(){
 var PP=null;
 function abrirProduto(id, rid){
   var p=id?SG.produto(id):null, r0=!p&&rid&&SG.receita(rid);
-  PP={id:id, nome:p?p.nome:(r0?r0.nome+' com ':''), receita:p?p.receita:(rid||null), cobertura:p?p.cobertura:null, pctCob:p?(+p.pctCob||0):0.1, ativo:p?p.ativo!==false:true, precos:JSON.parse(JSON.stringify((p&&D().precos[p.id])||{}))};
+  PP={id:id, nome:p?p.nome:(r0?r0.nome+' com ':''), receita:p?p.receita:(rid||null), cobertura:p?p.cobertura:null, pctCob:p?(+p.pctCob||0):0.1, ativo:p?p.ativo!==false:true, precos:JSON.parse(JSON.stringify((p&&D().precos[p.id])||{})), minPotes:Object.assign({},(p&&p.minPotes)||{})};
   var rs=D().receitas.filter(function(r){return r.tipo==='sabor';}), cs=D().receitas.filter(function(r){return r.tipo==='cobertura';});
   var dados='<div class="fld"><label>Nome no cardápio</label><input class="inp" id="ppNome" value="'+esc(PP.nome)+'" placeholder="Ex.: Pistache com Calda de Chocolate"></div>'
     + '<div class="fld"><label>Receita base</label><select class="inp" id="ppRec" onchange="PP.receita=this.value||null;ppPrecos()"><option value="">— sem ficha técnica —</option>'+rs.map(function(r){return '<option value="'+r.id+'"'+(r.id===PP.receita?' selected':'')+'>'+esc(r.nome)+'</option>';}).join('')+'</select></div>'
     + '<div class="frow"><div class="fld"><label>Cobertura / calda</label><select class="inp" id="ppCob" onchange="PP.cobertura=this.value||null;ppPrecos()"><option value="">— nenhuma —</option>'+cs.map(function(r){return '<option value="'+r.id+'"'+(r.id===PP.cobertura?' selected':'')+'>'+esc(r.nome)+'</option>';}).join('')+'</select></div><div class="fld"><label>Cobertura no pote (%)</label><input class="inp num" id="ppPct" value="'+nv(PP.pctCob*100,0)+'" oninput="PP.pctCob=(numIn(this.value)||0)/100;ppPrecos()"></div></div>'
-    + '<div class="fld"><label>Situação</label>'+segH('ppAt',[['1','No cardápio'],['0','Inativo']],PP.ativo?'1':'0','ppAtivo')+'</div><div class="erro" id="ppErro"></div>';
+    + '<div class="fld"><label>Situação</label>'+segH('ppAt',[['1','No cardápio'],['0','Inativo']],PP.ativo?'1':'0','ppAtivo')+'</div>'
+    + '<div class="fld"><label>Estoque mínimo de potes</label><div class="frow f4">'+SG.tamanhosAtivos().map(function(x){return '<div class="fld" style="margin:0"><label>'+x.nome+' · '+x.ml+' ml</label><input class="inp num" data-min="'+x.id+'" value="'+(PP.minPotes[x.id]||'')+'" placeholder="0"></div>';}).join('')+'</div><div class="fdica">Abaixo disso a ordem de produção sugere repor e o estoque avisa.</div></div><div class="erro" id="ppErro"></div>';
   abrirModal(p?'Produto · '+p.nome:'Novo produto', '<div class="wz-2col" style="grid-template-columns:minmax(0,.85fr) minmax(0,1.5fr)">'+col('Produto','o que é vendido',dados)+col('Preços','por canal e tamanho · custo do pote e margem de cada preço','<div id="ppPre"></div>')+'</div>',
     footPad('salvaProduto()', p?"apagaProduto('"+p.id+"')":null), true);
   ppPrecos();
@@ -1605,7 +1606,8 @@ function ppPrecos(){
 }
 function ppSet(c,t,v){ PP.precos[c]=PP.precos[c]||{}; var n=numIn(v); if(n==null) delete PP.precos[c][t]; else PP.precos[c][t]=n; ppPrecos(); }
 function salvaProduto(){ var n=($('ppNome').value||'').trim(); if(!n){ $('ppErro').textContent='Informe o nome.'; return; }
-  var o={nome:n, receita:PP.receita, cobertura:PP.cobertura, pctCob:PP.pctCob, ativo:PP.ativo}, id=PP.id;
+  var mp={}; document.querySelectorAll('#m-body input[data-min]').forEach(function(i){ var v=numIn(i.value); if(v>0) mp[i.getAttribute('data-min')]=Math.round(v); });
+  var o={nome:n, receita:PP.receita, cobertura:PP.cobertura, pctCob:PP.pctCob, ativo:PP.ativo, minPotes:mp}, id=PP.id;
   if(id) Object.assign(SG.produto(id),o); else { id=SG.novoId('pr'); D().produtos.push(Object.assign({id:id},o)); }
   D().precos[id]=PP.precos; SG.salvar(true); fecharModal(); toast('Produto salvo'); }
 function apagaProduto(id){ if(D().vendas.some(function(v){return v.itens.some(function(i){return i.produto===id;});})){ alert('Este produto já tem pedidos. Marque como Inativo em vez de excluir.'); return; } if(apagaReg('produtos',id,'Excluir este produto?')){ delete D().precos[id]; SG.salvar(true); } }

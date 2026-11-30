@@ -13,13 +13,13 @@
 <link rel="icon" href="img/icone-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script>window.SG_BUILD='20261130200927';</script>
-<script src="shared/versao.js?v=20261130200927"></script>
-<script src="shared/config.js?v=20261130200927"></script>
-<script src="shared/seed.js?v=20261130200927"></script>
-<script src="shared/biblioteca.js?v=20261130200927"></script>
-<script src="shared/core.js?v=20261130200927"></script>
-<script src="shared/remote.js?v=20261130200927"></script>
+<script>window.SG_BUILD='20261130201232';</script>
+<script src="shared/versao.js?v=20261130201232"></script>
+<script src="shared/config.js?v=20261130201232"></script>
+<script src="shared/seed.js?v=20261130201232"></script>
+<script src="shared/biblioteca.js?v=20261130201232"></script>
+<script src="shared/core.js?v=20261130201232"></script>
+<script src="shared/remote.js?v=20261130201232"></script>
 <style>
 /* ============================================================
    SURREAL · gelato artesanal — app (PWA)
@@ -655,12 +655,14 @@ TELAS.estoque = function(a){
   h += '<div class="val">'+totPotes+' potes</div><div class="aviso">prontos para vender</div></div>';
   h += '<div class="seg">'+[['potes','Potes prontos'],['insumos','Insumos']].map(function(o){ return '<button class="'+(o[0]===modo?'on':'')+'" onclick="atual().modo=\''+o[0]+'\';render()">'+o[1]+'</button>'; }).join('')+'</div>';
   h += '<div class="duo2" style="margin-bottom:16px"><button class="btn" onclick="abre(\'producaoNova\',{form:1})">'+ic('pote')+'Produzir</button><button class="btn sec2" onclick="abre(\'contagem\',{form:1,modo:\''+modo+'\'})">'+ic('lista')+'Contar</button></div>';
-  var baixo=SG.estoqueBaixo(); if(baixo.length) h += '<div class="aviso2">'+ic('alerta')+'<div><b>Estoque baixo:</b> '+baixo.map(function(b){return esc(b.insumo.nome);}).join(', ')+'</div></div>';
+  var baixo=SG.estoqueBaixo(); if(modo!=='potes'&&baixo.length) h += '<div class="aviso2">'+ic('alerta')+'<div><b>Estoque baixo:</b> '+baixo.map(function(b){return esc(b.insumo.nome);}).join(', ')+'</div></div>';
+  var pb=SG.potesBaixos(); if(modo==='potes'&&pb.length) h += '<div class="aviso2">'+ic('alerta')+'<div><b>Abaixo do mínimo:</b> '+pb.map(function(b){return esc(b.produto.nome)+' '+b.tam+' ('+b.tem+'/'+b.min+')';}).join(', ')+' · <a onclick="novaOrdem(true)" style="text-decoration:underline;cursor:pointer">montar ordem</a></div></div>';
   h += '<div class="nota2" style="margin:-6px 2px 12px">Toque no item para ver os movimentos ou corrigir a quantidade.</div>';
   if(modo==='potes'){
     var sp=e.semProducao||{}, ks=Object.keys(e.potes).filter(function(k){ return e.potes[k]>0 || sp[k]; }).sort(function(x,y){ var a=SG.produto(x.split('|')[0]), b=SG.produto(y.split('|')[0]); return ((a&&a.nome)||x).localeCompare((b&&b.nome)||y) || x.localeCompare(y); });
     h += ks.length ? ks.map(function(k){ var pt=k.split('|'), p=SG.produto(pt[0]), q=e.potes[k]||0;
-      return li({ic:'pote', cor:sp[k]&&!q?'am':q<3?'am':'', t:esc(p?p.nome:pt[0]), s:nTam(pt[1])+(sp[k]?' · <span class="amb">saíram '+sp[k]+' sem produção lançada</span>':''), v:q, vs:'potes', on:"abre('estoqueItem',{t:'pote',k:'"+k+"'})"}); }).join('') : '<div class="vazio">Nenhum pote em estoque.</div>';
+      var mp=(p&&p.minPotes&&p.minPotes[pt[1]])||0;
+      return li({ic:'pote', cor:sp[k]&&!q?'am':mp&&q<mp?'vm':q<3?'am':'', t:esc(p?p.nome:pt[0]), s:nTam(pt[1])+(mp?' · mínimo '+mp:'')+(sp[k]?' · <span class="amb">saíram '+sp[k]+' sem produção lançada</span>':''), v:q, vs:'potes', on:"abre('estoqueItem',{t:'pote',k:'"+k+"'})"}); }).join('') : '<div class="vazio">Nenhum pote em estoque.</div>';
   } else {
     var ins=D().insumos.slice().sort(function(x,y){return x.nome.localeCompare(y.nome);});
     h += ins.map(function(i){ var s=e.insumos[i.id]; if(s==null) return '';
@@ -770,6 +772,8 @@ TELAS.estoqueItem = function(a){
     if(sp) h+='<div class="aviso2">'+ic('alerta')+'<div>Saíram <b>'+sp+' potes</b> sem produção lançada (feitos antes do app ou produção não lançada). Se a quantidade acima não é a real, corrija abaixo.</div></div>';
     h+='<div class="campo"><label>Quantos potes tem de verdade agora</label><input id="eiQ" inputmode="numeric" placeholder="'+q+'"><div class="dica">Vira uma contagem com o seu nome no histórico de contagens.</div></div>';
     h+='<div class="duo2"><button class="btn" onclick="eiCorrige()">'+ic('ok')+'Corrigir</button><button class="btn sec2" onclick="abre(\'producaoNova\',{form:1})">'+ic('pote')+'Produzir</button></div>';
+    var mp=(p&&p.minPotes&&p.minPotes[pt[1]])||0;
+    h+='<div class="campo" style="margin-top:16px"><label>Estoque mínimo (potes)</label><div class="lado" style="grid-template-columns:1fr auto;align-items:center"><input id="eiMinP" inputmode="numeric" value="'+(mp||'')+'" placeholder="sem mínimo"><button class="btn sec2" style="margin:0;width:auto;padding:0 18px;min-height:48px" onclick="eiMinPote(\''+pt[0]+'\',\''+pt[1]+'\')">Salvar</button></div><div class="dica">Abaixo disso, a ordem de produção sugere repor e o estoque avisa.</div></div>';
   } else {
     var i=SG.insumo(a.k); if(!i) return vazio('Insumo não encontrado.');
     var s=e.insumos[a.k], g=i.un!=='un', f=g?1000:1; un=i.un;
@@ -793,6 +797,7 @@ TELAS.estoqueItem = function(a){
   }).join('') || vazio('Nenhum movimento ainda.');
   return h;
 };
+function eiMinPote(pid,tam){ var p=SG.produto(pid); if(!p) return; p.minPotes=p.minPotes||{}; var v=numIn($('eiMinP').value); if(v>0) p.minPotes[tam]=Math.round(v); else delete p.minPotes[tam]; SG.salvar(true); toast('Mínimo salvo'); render(); }
 function eiCorrige(){
   var a=atual(), v=numIn($('eiQ').value); if(v==null||v<0){ toast('Digite a quantidade'); return; }
   var c={id:SG.novoId('ct'), data:SG.hoje(), ts:Date.now(), por:usuario().id, insumos:{}, potes:{}};

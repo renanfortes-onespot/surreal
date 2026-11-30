@@ -639,12 +639,20 @@
     var potes = 0; lotes.forEach(function (l) { Object.keys(l.potes).forEach(function (t) { potes += l.potes[t]; }); });
     return { lotes: lotes, insumos: ins, faltas: faltas, potes: potes, kg: lotes.reduce(function (s, l) { return s + l.kg; }, 0), semReceita: lotes.filter(function (l) { return !l.receita; }).map(function (l) { return produto(l.produto).nome; }) };
   }
+  /* sugestão = pedidos a entregar + estoque mínimo do sabor/tamanho (produto.minPotes[tam]) − potes prontos */
   function opSugerir() {
-    var ped = {}, e = estoque();
+    var ped = {}, min = {}, e = estoque();
     D.vendas.forEach(function (v) { if (v.historico || v.entregue) return; v.itens.forEach(function (it) { if (!it.produto || !it.tam) return; var k = it.produto + '|' + it.tam; ped[k] = (ped[k] || 0) + it.qtd; }); });
-    var out = [];
-    Object.keys(ped).forEach(function (k) { var falta = ped[k] - Math.max(0, e.potes[k] || 0); if (falta > 0) out.push({ produto: k.split('|')[0], tam: k.split('|')[1], qtd: falta }); });
+    D.produtos.forEach(function (p) { if (p.ativo === false || !p.receita || !p.minPotes) return; Object.keys(p.minPotes).forEach(function (t) { if (+p.minPotes[t] > 0) min[p.id + '|' + t] = +p.minPotes[t]; }); });
+    var out = [], ks = {}; Object.keys(ped).concat(Object.keys(min)).forEach(function (k) { ks[k] = 1; });
+    Object.keys(ks).forEach(function (k) { var tem = Math.max(0, e.potes[k] || 0), falta = (ped[k] || 0) + (min[k] || 0) - tem; if (falta > 0) out.push({ produto: k.split('|')[0], tam: k.split('|')[1], qtd: falta, pedidos: ped[k] || 0, minimo: min[k] || 0, tem: tem }); });
     return out;
+  }
+  /* potes abaixo do mínimo (para o aviso de estoque) */
+  function potesBaixos() {
+    var e = estoque(), l = [];
+    D.produtos.forEach(function (p) { if (p.ativo === false || !p.minPotes) return; Object.keys(p.minPotes).forEach(function (t) { var m = +p.minPotes[t], q = e.potes[p.id + '|' + t] || 0; if (m > 0 && q < m) l.push({ produto: p, tam: t, min: m, tem: q }); }); });
+    return l;
   }
   function opConcluir(id, data, por_) {
     var op = ordem(id); if (!op || op.status === 'concluida') return null;
@@ -671,7 +679,7 @@
     get D() { return D; },
     brl: brl, brl0: brl0, pct: pct, num: num, hoje: hoje, dataBR: dataBR, dataCurta: dataCurta, nomeMes: nomeMes, mesAtual: mesAtual, addMes: addMes, MES3: MES3,
     insumo: insumo, receita: receita, produto: produto, produtosReceita: produtosReceita, produtoPadrao: produtoPadrao, produtoLote: produtoLote, tamanho: tamanho, canal: canal, cliente: cliente,
-    ultimaCompra: ultimaCompra, bibPlano: bibPlano, bibImportar: bibImportar, bibLimpaCusto: bibLimpaCusto, bibGarantir: bibGarantir, ordem: ordem, opLotes: opLotes, opNecessidade: opNecessidade, opSugerir: opSugerir, opConcluir: opConcluir, bibDuplicados: bibDuplicados, bibJuntar: bibJuntar, dedupInsumos: dedupInsumos, fundirInsumo: fundirInsumo, custoInsumo: custoInsumo, custoReceitaKg: custoReceitaKg, pesoReceita: pesoReceita, composicao: composicao, balanco: balanco, compInsumo: compInsumo, faixasBal: faixasBal, balTipo: balTipo, BAL_COLS: BAL_COLS, BAL_TIPOS: BAL_TIPOS,
+    ultimaCompra: ultimaCompra, bibPlano: bibPlano, bibImportar: bibImportar, bibLimpaCusto: bibLimpaCusto, bibGarantir: bibGarantir, ordem: ordem, opLotes: opLotes, opNecessidade: opNecessidade, opSugerir: opSugerir, potesBaixos: potesBaixos, opConcluir: opConcluir, bibDuplicados: bibDuplicados, bibJuntar: bibJuntar, dedupInsumos: dedupInsumos, fundirInsumo: fundirInsumo, custoInsumo: custoInsumo, custoReceitaKg: custoReceitaKg, pesoReceita: pesoReceita, composicao: composicao, balanco: balanco, compInsumo: compInsumo, faixasBal: faixasBal, balTipo: balTipo, BAL_COLS: BAL_COLS, BAL_TIPOS: BAL_TIPOS,
     indiretosMes: indiretosMes, indiretoKg: indiretoKg, contasOBZ: contasOBZ, contaOBZ: contaOBZ, pacoteDespesa: pacoteDespesa, obzPorPacote: obzPorPacote, PACOTES_OBZ: PACOTES_OBZ, custoPote: custoPote, taxaCanal: taxaCanal,
     precoTabela: precoTabela, definirPreco: definirPreco, precificar: precificar, metaPotes: metaPotes,
     totalVenda: totalVenda, potesVenda: potesVenda, resultadoVenda: resultadoVenda, vendasMes: vendasMes, nomeItem: nomeItem, nomeCliente: nomeCliente,
