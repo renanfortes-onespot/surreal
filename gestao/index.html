@@ -10,15 +10,15 @@
 <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script>window.SG_BUILD='20261130205603';</script>
-<script src="../shared/versao.js?v=20261130205603"></script>
-<script src="../shared/config.js?v=20261130205603"></script>
-<script src="../shared/seed.js?v=20261130205603"></script>
-<script src="../shared/biblioteca.js?v=20261130205603"></script>
-<script src="../shared/core.js?v=20261130205603"></script>
+<script>window.SG_BUILD='20261130205922';</script>
+<script src="../shared/versao.js?v=20261130205922"></script>
+<script src="../shared/config.js?v=20261130205922"></script>
+<script src="../shared/seed.js?v=20261130205922"></script>
+<script src="../shared/biblioteca.js?v=20261130205922"></script>
+<script src="../shared/core.js?v=20261130205922"></script>
 <script src="../assets/excel-export.js"></script>
 <script src="../assets/pdf-export.js"></script>
-<script src="../shared/remote.js?v=20261130205603"></script>
+<script src="../shared/remote.js?v=20261130205922"></script>
 <style>
 /* ============================================================
    SURREAL — Painel de gestão (PC). OneSpot · 16/10/2026
@@ -374,8 +374,8 @@ body.claro .app{border:0;box-shadow:none;}
 .mk div{background:var(--card);border:1px solid var(--card-brd);}
 /* 4b. fileiras de cards: colunas iguais e explícitas; nunca passam da largura */
 .kpis{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-flow:row;}
-.kpis.k6{grid-template-columns:repeat(6,minmax(0,1fr));flex:0 0 auto;}
-.kpis.hdk{flex:0 0 auto;} .kpis.hdk .kpi{min-height:80px;padding:10px 16px 8px;} .kpis.hdk .kpi .kv{font-size:22px;} .kpis.hdk .kpi .kv b{font-size:inherit;font-weight:inherit;display:inline;margin:0;}
+.kpis.k6{grid-template-columns:repeat(6,minmax(0,1fr));flex:0 0 auto;} .kpis.k7{grid-template-columns:repeat(7,minmax(0,1fr));flex:0 0 auto;min-height:0;} .kpis.k7 .kpi{padding:14px 16px 12px;} .kpis.k7 .kpi .kv{font-size:26px;}
+.kpis.hdk,.kpis.k6{flex:0 0 auto;min-height:0;} .kpis.hdk .kpi{min-height:80px;padding:10px 16px 8px;} .kpis.hdk .kpi .kv{font-size:22px;} .kpis.hdk .kpi .kv b{font-size:inherit;font-weight:inherit;display:inline;margin:0;}
 .kpi .ks{font-size:11px;font-weight:500;color:var(--txt3);}
 /* 5. gráficos e tabelas de análise: em card (mesmo fundo e filete dos cards de número) */
 .gcard,.card.gcard{background:var(--card);border:1px solid var(--card-brd);padding:12px 16px 10px;}
@@ -431,8 +431,20 @@ body.mrec .s-user{justify-content:center;padding:0;} body.mrec .s-user>div:not(.
   .kpis.hdk .kpi{min-height:58px;padding:8px 14px 6px;} .kpis.hdk .kpi .kv{font-size:18px;}
   table.dre td{padding:7px 12px;} table.dre thead th{padding:7px 12px;}
   .s-item{padding:5px 12px;} .s-sec{padding:10px 12px 4px;}
-  .kpis:not(.hdk):not(.k6) .kpi{min-height:84px;}
+  .kpis{min-height:0;} .kpis:not(.hdk):not(.k6) .kpi{min-height:84px;}
+  .gr2,.split,.pilha,.gcard,.gcv{min-height:0 !important;} .gr2{flex:1 1 0;} .nota{margin-top:6px;font-size:9.5px;line-height:1.35;}
 }
+/* telas estreitas: tabelas dentro de colunas nunca criam rolagem lateral */
+@media (max-width:1500px){
+  table.dre td{padding:6px 7px;font-size:11px;} table.dre thead th,table.dre.dmes thead th{padding:7px 7px;font-size:9.5px;letter-spacing:.2px;white-space:normal;}
+  .card.tsec{padding:10px 12px 10px;} .gcard,.card.gcard{padding:10px 12px 8px;} table.dre .sep-l{padding-left:7px;}
+  .twrap{overflow-x:hidden;}
+  .split table.dre td{padding:6px 5px;font-size:10.5px;} .split table.dre thead th{padding:6px 5px;font-size:9px;}
+  #tSim td.conta{max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} #tSim td.conta .cl{display:inline;}
+  .kpis.k7 .kpi{padding:10px 10px 8px;} .kpis.k7 .kpi .kv{font-size:19px;} .kpis.k7 .kpi .kl{font-size:11.5px;}
+}
+/* gráfico ocupa exatamente o espaço do card (não segura a altura da página) */
+.gcv{position:relative;overflow:hidden;} .gcv canvas{position:absolute;inset:0;width:100% !important;height:100% !important;}
 /* 9. valor principal sempre na cor do texto; verde/vermelho só no desvio e na margem */
 .hv,.hv *,.kpi .kv,.kpi .kv *,.hd b,.hd b *{color:var(--txt) !important;}
 /* 8. símbolo da marca ao fundo: uma vez, grande, à direita, atravessando os cards */
@@ -869,7 +881,7 @@ VIEWS.dreG=function(){
   sub('Competência · da receita ao lucro · '+perTxt());
   var pc=function(v){ return r?SG.pct(Math.abs(v)/r,1)+' da receita':'—'; };
   var sg=function(v){ return v>=0?'cg':'cr'; };
-  var h='<div class="hero"><div><div class="hl">Lucro líquido · '+perTxt()+'</div><div class="hv">'+SG.brl(A.res)+'</div><div class="tsub"><span class="'+corMg(r?A.res/r:null)+'">'+(r?SG.pct(A.res/r,1):'—')+'</span> de margem líquida · '+A.potes+' potes vendidos</div></div></div>';
+  var h='';
   h+=margensDRE(A, dreMeses(anoMeses(ym)));
   var k=DRE_SERIE[V.dreL]?V.dreL:'res', u=V.dreU==='pct'?'pct':'rs', S=DRE_SERIE[k];
   var dims='<div class="dims">'+Object.keys(DRE_SERIE).map(function(x){ return '<button class="dimb'+(x===k?' on':'')+'" onclick="V.dreL=\''+x+'\';render()">'+DRE_SERIE[x][0]+'</button>'; }).join('')+'</div>';
@@ -887,7 +899,8 @@ VIEWS.dreG=function(){
 function margensDRE(A, Y){
   var M=[['CMV',function(o){return o.cmv;},1],['Margem bruta',function(o){return o.bruto;}],['Margem de contribuição',function(o){return o.mc;}],['Despesas operacionais',function(o){return o.despT;},1],['Margem operacional',function(o){return o.oper;}],['Margem líquida',function(o){return o.res;}]];
   var c=function(x,o,cor){ if(!o.rec) return '—'; var m=x[1](o)/o.rec; return x[2]||!cor?SG.pct(m,1):'<span class="'+corMg(m)+'">'+SG.pct(m,1)+'</span>'; };
-  return '<div class="kpis k6">'+M.map(function(x){ return '<div class="kpi"><div class="kl">'+x[0]+'</div><div class="kv">'+c(x,A,false)+'</div><div class="ks">'+SG.brl(x[1](A))+'</div><div class="km">Ano '+c(x,Y,true)+'</div></div>'; }).join('')+'</div>';
+  return '<div class="kpis k7"><div class="kpi"><div class="kl">Receita bruta</div><div class="kv">'+SG.brl(A.bruta)+'</div><div class="ks">'+A.potes+' potes</div><div class="km">Ano '+SG.brl(Y.bruta)+'</div></div>'
+    + M.map(function(x){ return '<div class="kpi"><div class="kl">'+x[0]+'</div><div class="kv">'+c(x,A,false)+'</div><div class="ks">'+SG.brl(x[1](A))+'</div><div class="km">Ano '+c(x,Y,true)+'</div></div>'; }).join('')+'</div>';
 }
 /* DRE — tabela: linhas do DRE × meses do ano + Ano. Clique no grupo abre/fecha; clique na linha abre o detalhe do período filtrado */
 VIEWS.dre=function(){
@@ -1019,9 +1032,9 @@ VIEWS.simulador=function(){
     + D_.map(function(r){ var v=r[1]; if(r[2]==='sec') return '<tr><td colspan="4" style="padding:12px 12px 4px;font-size:9.5px;font-weight:800;color:var(--acc2);text-transform:uppercase;letter-spacing:.8px;background:none">'+r[0]+'</td></tr>'; return '<tr'+(r[2]?' class="total" style="position:static"':'')+'><td class="conta">'+r[0]+'</td><td class="num">'+(r[3]?'<span class="'+(v>=0?'cg':'cr')+'">'+SG.brl(v)+'</span>':SG.brl(v))+'</td><td class="num">'+(r[3]?'<span class="'+corMg(T.rec?v/T.rec:null)+'">'+pc(v)+'</span>':pc(Math.abs(v)))+'</td><td class="num sep-l">'+pp(v)+'</td></tr>'; }).join('')
     + '</tbody></table>';
   var avisos=[]; S.L.forEach(function(r){ r.avisos.forEach(function(a){ if(avisos.indexOf(a)<0) avisos.push(a); }); });
-  h+='<div class="split" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr);flex:0 0 auto;align-items:stretch"><div class="card tsec" style="min-height:0"><div class="thead-row"><div class="ttit">Produtos simulados</div><div class="tsub">clique na linha para mudar preço e quantidade</div><div class="dir">'+(SIM.linhas.length?'<button class="btn sm" onclick="simLimpa()" title="Tira todas as linhas de uma vez">Limpar</button>':'')+'<button class="btn sm" onclick="simCarregaMes()" title="Usa os potes vendidos no mês, com o preço médio praticado">Carregar vendas de '+SG.nomeMes(SG.mesAtual())+'</button>'+btNovo('Adicionar produto','abrirSimLinha(null)')+'</div></div><div class="twrap">'+tabL+'</div>'
+  h+='<div class="split" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)"><div class="card tsec" style="min-height:0"><div class="thead-row"><div class="ttit">Produtos simulados</div><div class="tsub">clique na linha para mudar preço e quantidade</div><div class="dir">'+(SIM.linhas.length?'<button class="btn sm" onclick="simLimpa()" title="Tira todas as linhas de uma vez">Limpar</button>':'')+'<button class="btn sm" onclick="simCarregaMes()" title="Usa os potes vendidos no mês, com o preço médio praticado">Carregar vendas de '+SG.nomeMes(SG.mesAtual())+'</button>'+btNovo('Adicionar produto','abrirSimLinha(null)')+'</div></div><div class="twrap">'+tabL+'</div>'
     + (avisos.length?'<div class="av2" style="margin-top:8px">'+avisos.map(esc).join(' · ')+'</div>':'')+'</div>'
-    + '<div class="card tsec" style="min-height:0"><div class="thead-row"><div class="ttit">DRE do mês simulado</div><div class="tsub">um mês vendendo as quantidades da esquerda ·</div><div class="tsub">margem colorida pela meta de '+SG.pct(D().config.margemAlvo,0)+'</div></div><div class="twrap" style="flex:0 0 auto;overflow:visible">'+tabD+'</div>'
+    + '<div class="card tsec" style="min-height:0"><div class="thead-row"><div class="ttit">DRE do mês simulado</div><div class="tsub">um mês vendendo as quantidades da esquerda ·</div><div class="tsub">margem colorida pela meta de '+SG.pct(D().config.margemAlvo,0)+'</div></div><div class="twrap">'+tabD+'</div>'
     + '<div class="mk" style="margin:12px 0 0;flex:0 0 auto"><div title="OBZ do mês ÷ margem de contribuição por pote"><small>Ponto de equilíbrio</small><b>'+(indFixo?(pe?pe+' potes':'—'):'sem OBZ lançado')+'</b></div><div><small>Potes para a meta</small><b>'+(potesMeta?potesMeta:'—')+'</b></div><div><small>Lucro por pote (depois do OBZ)</small><b class="'+(T.lucro>=0?'cg':'cr')+'">'+pp(T.lucro)+'</b></div></div>'
     + '<div class="nota">OBZ = orçamento de custos fixos do mês por pacote ('+SG.brl(indFixo)+'/mês, em Parâmetros). Ele não entra no custo do pote: sai do lucro do mês. Ponto de equilíbrio = OBZ ÷ margem de contribuição por pote. Mão de obra entra se vocês lançarem Pró-labore/Ajudante no pacote Pessoal.</div></div></div>';
   $('view').innerHTML=h;
