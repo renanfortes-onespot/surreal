@@ -10,15 +10,15 @@
 <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script>window.SG_BUILD='20261130201940';</script>
-<script src="../shared/versao.js?v=20261130201940"></script>
-<script src="../shared/config.js?v=20261130201940"></script>
-<script src="../shared/seed.js?v=20261130201940"></script>
-<script src="../shared/biblioteca.js?v=20261130201940"></script>
-<script src="../shared/core.js?v=20261130201940"></script>
+<script>window.SG_BUILD='20261130202141';</script>
+<script src="../shared/versao.js?v=20261130202141"></script>
+<script src="../shared/config.js?v=20261130202141"></script>
+<script src="../shared/seed.js?v=20261130202141"></script>
+<script src="../shared/biblioteca.js?v=20261130202141"></script>
+<script src="../shared/core.js?v=20261130202141"></script>
 <script src="../assets/excel-export.js"></script>
 <script src="../assets/pdf-export.js"></script>
-<script src="../shared/remote.js?v=20261130201940"></script>
+<script src="../shared/remote.js?v=20261130202141"></script>
 <style>
 /* ============================================================
    SURREAL — Painel de gestão (PC). OneSpot · 16/10/2026
@@ -319,6 +319,80 @@ table.dre tr.stat td{padding-top:4px;padding-bottom:8px;background:var(--cabec);
   .gr2,.split,.wz-2col,.frow.f3,.frow.f4{grid-template-columns:1fr;} .gr2 .gcard,.pilha .gcard{min-height:260px;}
   .view{overflow:auto;} .tsec{min-height:70vh;} .m-card.wiz{height:92vh;} .wz-2col{overflow:auto;}
 }
+/* ============================================================
+   TEMA "FLEET" — identidade do painel Visão Financeira (OneSpot)
+   fundo chapado, acento laranja, tabelas com filetes, marca-d'água
+   ============================================================ */
+:root{
+  --fundo:#1A1A1A; --side:#161616; --card:#1F1F1F; --card-brd:#2A2A2A; --linha:rgba(255,255,255,.08);
+  --txt:#F2F2F2; --txt2:#B5B5B5; --txt3:#8A8A8A; --txt4:#5E5E5E; --hover:rgba(255,255,255,.05);
+  --acc:#F97316; --acc2:#F97316; --verde:#22C55E; --vermelho:#EF4444; --ambar:#F59E0B; --cabec:#232323; --pop:#202020;
+  --inp:#141414; --onespot:#F97316;
+}
+body.claro{
+  --fundo:#F1F1F1; --side:#FFFFFF; --card:#FFFFFF; --card-brd:#E3E3E3; --linha:rgba(0,0,0,.08);
+  --txt:#1A1A1A; --txt2:#555; --txt3:#8A8A8A; --txt4:#B5B5B5; --hover:rgba(0,0,0,.04);
+  --acc:#F97316; --acc2:#EA6A0C; --verde:#16A34A; --vermelho:#DC2626; --ambar:#D97706; --cabec:#F5F5F5; --pop:#FFFFFF; --inp:#FAFAFA;
+}
+body{background:var(--fundo);}
+.app{position:absolute;inset:0;border-radius:0;border:0;box-shadow:none;}
+body.claro .app{border:0;box-shadow:none;}
+/* marca-d'água: arabesco da Surreal no canto inferior direito */
+.board{position:relative;}
+.board::after{content:"";position:absolute;right:-40px;bottom:-60px;width:min(46vw,720px);aspect-ratio:1142/807;background:url(../img/logo-arabesco-branco.png) no-repeat center/contain;opacity:.08;pointer-events:none;z-index:0;}
+.board{overflow:hidden;}
+body.claro .board::after{background-image:url(../img/logo-arabesco-navy.png);opacity:.07;}
+.top,.view{position:relative;z-index:1;}
+/* lateral */
+.side{width:250px;flex:0 0 250px;background:var(--side);border-right:1px solid var(--card-brd);backdrop-filter:none;padding:16px 10px 12px;}
+.s-logo{padding:4px 10px 14px;} .s-logo img{width:130px;}
+.s-sec{font-size:10px;letter-spacing:1.4px;color:var(--txt3);padding:14px 12px 6px;}
+.s-item{padding:8px 12px;border-radius:6px;font-size:13px;color:var(--txt2);}
+.s-item.on{background:var(--hover);color:var(--txt);font-weight:600;}
+.s-item svg{color:var(--txt3);width:15px;height:15px;} .s-item.on svg,.s-item:hover svg{color:var(--txt);} body.claro .s-item svg{color:var(--txt3);}
+.s-user .av{background:var(--acc);color:#000;}
+.s-por b{color:var(--acc);}
+/* topo: título grande e linha laranja */
+.top{padding:22px 28px 10px;}
+.top h1{font-size:30px;font-weight:700;letter-spacing:-.6px;}
+.top .sub{color:var(--acc);font-size:12.5px;font-weight:700;letter-spacing:.2px;margin-top:6px;text-transform:none;}
+.ms-btn{font-size:13px;color:var(--txt);font-weight:500;} .ms-btn:hover,.ms-wrap.ativo .ms-btn{background:var(--hover);}
+.ms-cnt{background:var(--acc);color:#000;}
+.ms-opt input[type=checkbox]{accent-color:var(--acc);} .ms-only{color:var(--acc);}
+.tema{border-color:var(--txt);background:linear-gradient(90deg,var(--txt) 50%,transparent 50%);width:24px;height:24px;}
+.pendb{background:transparent;border-color:var(--ambar);}
+.view{padding:0 28px 28px;}
+/* cards chapados, raio pequeno */
+.card{border-radius:8px;border:1px solid var(--card-brd);background:var(--card);}
+.tsec{padding:14px 18px 14px;}
+.ttit{font-size:16px;font-weight:800;} .tsub{font-size:12px;color:var(--txt2);}
+.twrap{border:0;border-radius:0;background:transparent;}
+body.claro .twrap{background:transparent;}
+/* hero e KPIs */
+.hl{color:var(--txt3);letter-spacing:1.2px;} .hv{font-weight:800;letter-spacing:-1.5px;}
+.kpi{border-radius:8px;} .kpi .kl{color:var(--txt3);letter-spacing:1.1px;} .kpi .kv{font-weight:800;}
+/* tabelas: só filetes, cabeçalho pequeno em caixa alta, total com fundo leve */
+table.dre thead th,table.dre.dmes thead th{background:transparent;color:var(--txt3);font-size:10px;letter-spacing:1px;padding:12px 10px;border-bottom:1px solid var(--card-brd);}
+table.dre td{padding:12px 10px;border-bottom:1px solid var(--linha);color:var(--txt);}
+table.dre td.conta{font-weight:500;}
+table.dre tbody tr:nth-child(even) td,body.claro table.dre tbody tr:nth-child(even) td{background:transparent;}
+table.dre tbody tr:hover td{background:var(--hover);}
+table.dre tr.total td,table.dre.dmes tr.total td{background:var(--cabec);border-top:1px solid var(--card-brd);font-weight:800;}
+table.dre.dmes tr.total.fim td{background:var(--cabec);}
+table.dre .sep-l{border-left:1px solid var(--card-brd);}
+.cg{color:var(--verde);font-weight:700;} .cr{color:var(--vermelho);font-weight:700;}
+.st.vd{color:var(--verde);} .st.am{color:var(--ambar);} .st.vm{color:var(--vermelho);}
+/* botões e campos */
+.btn{border-radius:6px;font-weight:600;} .btn.pri{background:var(--acc);color:#000;border-color:var(--acc);} .btn.pri:hover{filter:brightness(1.08);}
+.inp{border-radius:6px;background:var(--inp);border-color:var(--card-brd);} .inp:focus{border-color:var(--acc);}
+.seg button.on{background:var(--acc);color:#000;}
+.dimb.on{background:var(--acc);color:#000;border-color:var(--acc);}
+.busca{border-radius:6px;}
+/* modal */
+.m-card{border-radius:10px;border:1px solid var(--card-brd);background:var(--card);}
+.ms-panel,.rfl{border-radius:8px;}
+/* gráficos: cor de série */
+.gcard{border-radius:8px;}
 </style>
 </head>
 <body>
