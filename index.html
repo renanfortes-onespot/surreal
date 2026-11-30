@@ -13,13 +13,13 @@
 <link rel="icon" href="img/icone-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script>window.SG_BUILD='20261130195707';</script>
-<script src="shared/versao.js?v=20261130195707"></script>
-<script src="shared/config.js?v=20261130195707"></script>
-<script src="shared/seed.js?v=20261130195707"></script>
-<script src="shared/biblioteca.js?v=20261130195707"></script>
-<script src="shared/core.js?v=20261130195707"></script>
-<script src="shared/remote.js?v=20261130195707"></script>
+<script>window.SG_BUILD='20261130195920';</script>
+<script src="shared/versao.js?v=20261130195920"></script>
+<script src="shared/config.js?v=20261130195920"></script>
+<script src="shared/seed.js?v=20261130195920"></script>
+<script src="shared/biblioteca.js?v=20261130195920"></script>
+<script src="shared/core.js?v=20261130195920"></script>
+<script src="shared/remote.js?v=20261130195920"></script>
 <style>
 /* ============================================================
    SURREAL · gelato artesanal — app (PWA)
@@ -178,6 +178,7 @@ input[type=range]{width:100%;accent-color:var(--acc2);height:28px;}
 .itens .it .tx{flex:1;min-width:0;}
 .itens .it .tx b{display:block;font-size:12.5px;font-weight:500;line-height:1.3;}
 .itens .it .tx span{font-size:10.5px;color:var(--txt2);}
+.it .x{border:1px solid var(--brd);background:none;color:var(--txt2);border-radius:8px;width:30px;height:30px;font-size:16px;flex:0 0 auto}
 .step{display:flex;align-items:center;gap:2px;background:var(--card);border:1px solid var(--brd);border-radius:10px;}
 .step button{width:32px;height:32px;border:0;background:none;color:var(--txt);font-size:17px;cursor:pointer;}
 .step span{min-width:22px;text-align:center;font-weight:600;}
@@ -1162,8 +1163,9 @@ TELAS.clientes = function(a){
 TELAS.fichas = function(){
   var tipos={sabor:'Sabores', cobertura:'Coberturas e caldas', base:'Bases'};
   var h=cab('frasco','Receitas','Custo por kg e balanceamento · toque para ver a ficha');
+  h+='<button class="btn" style="margin:0 0 12px" onclick="novaReceitaApp()">'+ic('mais1')+'Nova receita</button>';
   Object.keys(tipos).forEach(function(t){ var rs=D().receitas.filter(function(r){return r.tipo===t;}); if(!rs.length) return;
-    h+='<div class="sec" style="margin-top:10px">'+tipos[t]+'</div>' + rs.map(function(r){ var ck=SG.custoReceitaKg(r.id); return li({ic:'frasco', cor:r.itens.length?'':'am', t:esc(r.nome), s:r.itens.length?r.itens.length+' ingredientes':'sem ficha — cadastre no painel', v:SG.brl(ck), vs:'por kg', on:"abre('ficha',{id:'"+r.id+"'})"}); }).join(''); });
+    h+='<div class="sec" style="margin-top:10px">'+tipos[t]+'</div>' + rs.map(function(r){ var ck=SG.custoReceitaKg(r.id); return li({ic:'frasco', cor:r.itens.length?'':'am', t:esc(r.nome), s:r.itens.length?r.itens.length+' ingredientes':'sem ingredientes — toque para montar', v:SG.brl(ck), vs:'por kg', on:"abre('ficha',{id:'"+r.id+"'})"}); }).join(''); });
   return h;
 };
 TELAS.ficha = function(a){
@@ -1181,9 +1183,53 @@ TELAS.ficha = function(a){
       return '<tr><td>'+c[1]+'</td><td>'+(p?SG.num(b.pct[k],0):SG.pct(b.pct[k],1))+'</td><td>'+(fx?(p?SG.num(fx.min[k],0)+'–'+SG.num(fx.max[k],0):SG.pct(fx.min[k],0)+'–'+SG.pct(fx.max[k],0)):'—')+'</td><td class="'+cls(k)+'">'+(st?(st==='ok'?'ok':st):'—')+'</td></tr>'; }).join('')+'</table>';
     if(b.sem.length) h+='<div class="aviso2">'+ic('alerta')+'<div>Sem composição: <b>'+esc(b.sem.join(', '))+'</b>. Cadastre no painel do PC (Insumos → biblioteca) para o balanço ficar completo.</div></div>';
   }
-  h+='<div class="vazio">Para editar a receita, use o painel completo no computador.</div>';
+  if(!r.itens.length) h+='<div class="vazio">Sem ingredientes. Toque em Editar para montar a receita.</div>';
+  h+='<button class="btn" style="margin-top:14px" onclick="editaReceitaApp(\''+r.id+'\')">Editar receita</button>';
   return h;
 };
+/* EDITAR RECEITA no celular — mesmos campos do painel: nome, tipo, balanceamento, rendimento, cardápio, ingredientes em gramas */
+var RF=null;
+function novaReceitaApp(){ RF={id:null,nome:'',tipo:'sabor',rendKg:1,itens:[],obs:'',cardapio:true}; RF.bal=SG.balTipo(RF); abre('receitaForm',{form:1}); }
+function editaReceitaApp(id){ RF=JSON.parse(JSON.stringify(SG.receita(id))); if(!RF.bal) RF.bal=SG.balTipo(RF); if(RF.cardapio==null) RF.cardapio=SG.produtosReceita(RF.id).some(function(p){return p.ativo!==false;})||!SG.produtosReceita(RF.id).length; abre('receitaForm',{form:1}); }
+TELAS.receitaForm = function(){
+  var h=cab('frasco', RF.id?'Editar receita':'Nova receita', 'Gramas de cada ingrediente · o custo e o balanço recalculam ao salvar');
+  h+='<div class="campo"><label>Nome</label><input id="rfNome" placeholder="Ex.: Pistache" value="'+esc(RF.nome||'')+'" oninput="RF.nome=this.value"></div>';
+  h+='<div class="campo"><label>Tipo</label><div class="seg">'+[['sabor','Sabor'],['cobertura','Cobertura'],['base','Base']].map(function(o){ return '<button class="'+(o[0]===RF.tipo?'on':'')+'" onclick="rfTipoApp(\''+o[0]+'\')">'+o[1]+'</button>'; }).join('')+'</div></div>';
+  h+='<div class="lado"><div class="campo"><label>Balanceamento</label><select id="rfBal" onchange="RF.bal=this.value">'+Object.keys(SG.BAL_TIPOS).map(function(k){ return '<option value="'+k+'"'+(k===RF.bal?' selected':'')+'>'+esc(SG.BAL_TIPOS[k])+'</option>'; }).join('')+'</select></div>'
+    + '<div class="campo"><label>Rende (g)</label><input id="rfRend" inputmode="decimal" value="'+nvA(RF.rendKg*1000)+'" oninput="RF.rendKg=(numIn(this.value)||0)/1000"></div></div>';
+  if(RF.tipo==='sabor') h+='<div class="tg'+(RF.cardapio!==false?' on':'')+'" onclick="RF.cardapio=!(RF.cardapio!==false);this.classList.toggle(\'on\')"><div><b>Vende no cardápio</b><span>Cria e mantém o produto com o nome da receita</span></div><div class="sw"></div></div>';
+  h+='<div class="sec">Ingredientes<span class="cont" id="rfTot"></span></div><div class="itens" id="rfItens"></div>';
+  h+='<div class="campo" style="margin-top:12px"><label>Adicionar ingrediente ou sub-receita</label><div class="bsc"><input id="rfQ" placeholder="Procurar…" autocomplete="off" oninput="bscFiltra(\'rf\')" onfocus="bscFiltra(\'rf\')"><input type="hidden" id="rfIns"><div class="bsl" id="rfL"></div></div></div>';
+  h+='<div class="campo"><label>Observações</label><input id="rfObs" value="'+esc(RF.obs||'')+'" oninput="RF.obs=this.value" placeholder="Opcional"></div>';
+  h+='<button class="btn" onclick="salvaReceitaApp()">'+ic('ok')+'Salvar receita</button>';
+  if(RF.id) h+='<button class="btn perigo" style="margin-top:10px" onclick="apagaReceitaApp(\''+RF.id+'\')">Excluir receita</button>';
+  return h;
+};
+TELAS.receitaForm_depois = function(){ rfItensApp(); };
+function nvA(v){ return v==null||isNaN(v)?'':String(Math.round(v*10)/10).replace('.',','); }
+function rfTipoApp(t){ RF.tipo=t; RF.bal=SG.balTipo(RF); render(); }
+BSC.rf={ itens:function(){ var id=RF&&RF.id; return D().insumos.filter(function(i){return i.tipo==='ingrediente';}).map(function(i){ return {id:'i:'+i.id, n:i.nome, s:(i.cat||'Outros')+(i.comp?'':' · sem composição')}; }).concat(D().receitas.filter(function(x){return x.id!==id;}).map(function(x){ return {id:'r:'+x.id, n:x.nome, s:'Sub-receita'}; })); },
+  pick:function(){ var v=$('rfIns').value; if(!v) return; var it=v[0]==='i'?{insumo:v.slice(2),g:0}:{receita:v.slice(2),g:0}; var ja=RF.itens.filter(function(x){return x.insumo===it.insumo&&x.receita===it.receita;})[0]; if(!ja) RF.itens.push(it); $('rfQ').value=''; $('rfIns').value=''; rfItensApp(); setTimeout(function(){ var ins=document.querySelectorAll('#rfItens input[data-k]'); var k=RF.itens.indexOf(ja||it); if(ins[k]) ins[k].focus(); },0); } };
+function rfNomeItem(it){ if(it.insumo){ var i=SG.insumo(it.insumo); return i?i.nome:'?'; } var r=SG.receita(it.receita); return r?r.nome+' (sub-receita)':'?'; }
+function rfItensApp(){
+  var tot=RF.itens.reduce(function(s,x){return s+(+x.g||0);},0);
+  $('rfItens').innerHTML=RF.itens.length?RF.itens.map(function(it,k){ return '<div class="it"><div class="tx"><b>'+esc(rfNomeItem(it))+'</b><span>'+(tot?SG.pct((+it.g||0)/tot,1)+' da mistura':'')+'</span></div><input class="pr" data-k="'+k+'" inputmode="decimal" placeholder="g" value="'+(it.g?nvA(it.g):'')+'" oninput="RF.itens['+k+'].g=numIn(this.value)||0;rfTotApp()"><button class="x" onclick="RF.itens.splice('+k+',1);rfItensApp()" aria-label="Tirar">×</button></div>'; }).join('')
+    :'<div class="vazio">Procure abaixo e toque para adicionar.</div>';
+  rfTotApp();
+}
+function rfTotApp(){ var tot=RF.itens.reduce(function(s,x){return s+(+x.g||0);},0); $('rfTot').textContent=tot?SG.num(tot,0)+' g':''; }
+function salvaReceitaApp(){
+  RF.nome=($('rfNome').value||'').trim(); if(!RF.nome){ toast('Dê um nome à receita'); $('rfNome').focus(); return; }
+  RF.itens=RF.itens.filter(function(x){return +x.g>0;}); if(!RF.itens.length){ toast('Informe os gramas de pelo menos um ingrediente'); return; }
+  if(!(RF.rendKg>0)) RF.rendKg=RF.itens.reduce(function(s,x){return s+x.g;},0)/1000;
+  var antigo=RF.id?(SG.receita(RF.id)||{}).nome:null;
+  if(RF.id) D().receitas=D().receitas.map(function(x){return x.id===RF.id?RF:x;}); else { RF.id=SG.novoId('r'); D().receitas.push(RF); }
+  if(RF.tipo==='sabor'){ var ps=SG.produtosReceita(RF.id), base=ps.filter(function(p){return !p.cobertura;});
+    if(RF.cardapio!==false){ if(!base.length) D().produtos.push({id:SG.novoId('pr'), nome:RF.nome, receita:RF.id, ativo:true}); else { base.forEach(function(p){ if(p.nome===antigo) p.nome=RF.nome; }); if(!base.some(function(p){return p.ativo!==false;})) base[0].ativo=true; } }
+    else ps.forEach(function(p){ p.ativo=false; }); }
+  var id=RF.id; SG.salvar(true); RF=null; pilha.pop(); if(atual().tela==='ficha') atual().id=id; else pilha.push({tela:'ficha',id:id}); render(); toast('Receita salva');
+}
+function apagaReceitaApp(id){ var us=D().produtos.filter(function(p){return p.receita===id||p.cobertura===id;}); if(us.length){ alert('Usada em: '+us.map(function(p){return p.nome;}).join(', ')+'. Troque a receita desses produtos no painel antes.'); return; } if(!confirm('Excluir esta receita?')) return; D().receitas=D().receitas.filter(function(x){return x.id!==id;}); SG.salvar(true); RF=null; pilha=[{tela:'mais'},{tela:'fichas'}]; render(); toast('Receita excluída'); }
 TELAS.tabela = function(a){
   var cid=a.canal||'direto', ts=D().tamanhos;
   var h=cab('conta','Tabela de preços','Toque no valor para editar · margem real ao lado');
