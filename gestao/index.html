@@ -10,15 +10,15 @@
 <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script>window.SG_BUILD='20261130205424';</script>
-<script src="../shared/versao.js?v=20261130205424"></script>
-<script src="../shared/config.js?v=20261130205424"></script>
-<script src="../shared/seed.js?v=20261130205424"></script>
-<script src="../shared/biblioteca.js?v=20261130205424"></script>
-<script src="../shared/core.js?v=20261130205424"></script>
+<script>window.SG_BUILD='20261130205603';</script>
+<script src="../shared/versao.js?v=20261130205603"></script>
+<script src="../shared/config.js?v=20261130205603"></script>
+<script src="../shared/seed.js?v=20261130205603"></script>
+<script src="../shared/biblioteca.js?v=20261130205603"></script>
+<script src="../shared/core.js?v=20261130205603"></script>
 <script src="../assets/excel-export.js"></script>
 <script src="../assets/pdf-export.js"></script>
-<script src="../shared/remote.js?v=20261130205424"></script>
+<script src="../shared/remote.js?v=20261130205603"></script>
 <style>
 /* ============================================================
    SURREAL — Painel de gestão (PC). OneSpot · 16/10/2026
@@ -408,6 +408,19 @@ table.dre.dmes td.sel{background:var(--hover);}
 .kpi .kl{white-space:normal;overflow:visible;line-height:1.25;}
 .s-item{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 table.dre tbody tr.total:last-child td{background:var(--cabec) !important;}
+/* menu recolhível: coluna só de ícones (guia, seção 3) */
+.side{transition:width .18s ease,flex-basis .18s ease;}
+.s-logo{display:flex;align-items:center;gap:8px;} .s-logo img.sb{display:none !important;}
+.s-rec{margin-left:auto;background:transparent;border:0;color:var(--txt3);width:28px;height:28px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:0 0 auto;} .s-rec:hover{background:var(--hover);color:var(--txt);} .s-rec svg{width:16px;height:16px;}
+body.mrec .side{width:60px;flex:0 0 60px;padding:16px 8px 12px;}
+body.mrec .s-logo{flex-direction:column;padding:0 0 10px;gap:10px;} body.mrec .s-logo img.lg{display:none !important;}
+body.mrec .s-logo img.sb.esc{display:block !important;width:22px;} body.claro.mrec .s-logo img.sb.esc{display:none !important;} body.claro.mrec .s-logo img.sb.cla{display:block !important;width:22px;}
+body.mrec .s-rec{margin:0;}
+body.mrec .s-sec{font-size:0;padding:8px 0 4px;border-top:1px solid var(--card-brd);margin-top:6px;} body.mrec .s-sec:first-of-type{border-top:0;margin-top:0;}
+body.mrec .s-item{justify-content:center;padding:9px 0;gap:0;position:relative;} body.mrec .s-item .lb{display:none;} body.mrec .s-item svg{width:17px;height:17px;}
+body.mrec .s-item .n{position:absolute;top:2px;right:6px;font-size:9px;margin:0;}
+body.mrec #pdf-slot .s-item{font-size:0;} body.mrec #pdf-slot .s-item svg{margin:0;}
+body.mrec .s-user{justify-content:center;padding:0;} body.mrec .s-user>div:not(.av),body.mrec .s-por{display:none;}
 /* usuário no rodapé do menu: nome numa linha */
 .s-user b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 /* telas baixas (notebook 1366×768): mesmas regras, medidas menores, para a página não rolar */
@@ -501,14 +514,16 @@ var V={view:'resumo', ym:SG.mesAtual(), fPed:'todos', fCan:'', q:{}, dim:'sabor'
 try{ var _v=localStorage.getItem('sg_view'); if(_v&&TIT[_v]) V.view=_v; }catch(e){}
 /* link direto: /gestao/#dre abre naquela visão */
 try{ var _h=location.hash.slice(1); if(_h&&TIT[_h]){ V.view=_h; history.replaceState(null,'',location.pathname); } }catch(e){}
+function recolheMenu(){ var on=document.body.classList.toggle('mrec'); try{ localStorage.setItem('sg_menu_rec', on?'1':'0'); }catch(e){} setTimeout(function(){ window.dispatchEvent(new Event('resize')); },220); }
+try{ if(localStorage.getItem('sg_menu_rec')==='1') document.body.classList.add('mrec'); }catch(e){}
 function side(){
   var baixo=SG.estoqueBaixo().length, abertos=D().vendas.filter(function(v){return !v.pago||!v.entregue;}).length, u=eu();
   var ini=(u.nome||'?').split(' ').map(function(x){return x[0];}).slice(0,2).join('').toUpperCase();
-  $('side').innerHTML='<div class="s-logo"><img class="esc" src="../img/logo-branco.png" alt="Surreal"><img class="cla" src="../img/logo-navy.png" alt="Surreal"></div>'
+  $('side').innerHTML='<div class="s-logo"><img class="esc lg" src="../img/logo-branco.png" alt="Surreal"><img class="cla lg" src="../img/logo-navy.png" alt="Surreal"><img class="esc sb" src="../img/simbolo-branco.png" alt="Surreal"><img class="cla sb" src="../img/simbolo-navy.png" alt="Surreal"><button class="s-rec" onclick="recolheMenu()" title="Recolher / expandir o menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg></button></div>'
     + MENU.map(function(s){ return '<div class="s-sec">'+s[0]+'</div>'+s[1].map(function(m){
       var n = m[0]==='pedidos'&&abertos?'<span class="n al" title="pedidos em aberto">'+abertos+'</span>':m[0]==='estoque'&&baixo?'<span class="n al" title="insumos abaixo do mínimo">'+baixo+'</span>':'';
-      return '<button class="s-item'+(V.view===m[0]?' on':'')+'" onclick="vai(\''+m[0]+'\')">'+ic(m[2])+m[1]+n+'</button>'; }).join(''); }).join('')
-    + '<div class="s-sec">Atalhos</div><div id="pdf-slot"></div><button class="s-item" onclick="baixarApp()">'+ic('baixar')+'Baixar app no celular</button><a class="s-item" href="../">'+ic('celular')+'Abrir app do celular</a>'
+      return '<button class="s-item'+(V.view===m[0]?' on':'')+'" title="'+esc(m[1])+'" onclick="vai(\''+m[0]+'\')">'+ic(m[2])+'<span class="lb">'+m[1]+'</span>'+n+'</button>'; }).join(''); }).join('')
+    + '<div class="s-sec">Atalhos</div><div id="pdf-slot"></div><button class="s-item" title="Baixar app no celular" onclick="baixarApp()">'+ic('baixar')+'<span class="lb">Baixar app no celular</span></button><a class="s-item" title="Abrir app do celular" href="../">'+ic('celular')+'<span class="lb">Abrir app do celular</span></a>'
     + '<div class="s-pe"><div class="s-user"><div class="av">'+esc(ini)+'</div><div style="min-width:0"><b>'+esc(u.nome)+'</b>'
     + (SGR.ativo?'<i><span class="sdot '+(SGR.estado==='sync'?'s':SGR.estado==='off'?'off':'')+'" id="sdot"></span>'+(SGR.estado==='off'?'sem conexão':'sincronizado')+'</i>'
         :'<i><select onchange="try{localStorage.setItem(\'sg_usuario\',this.value)}catch(e){};render()">'+D().config.usuarios.map(function(x){return '<option value="'+x.id+'"'+(x.id===u.id?' selected':'')+'>'+esc(x.nome)+'</option>';}).join('')+'</select></i>')
