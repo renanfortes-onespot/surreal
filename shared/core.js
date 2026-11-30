@@ -154,13 +154,17 @@
   /* ───────────── OBZ: custos fixos do mês por pacote (orçamento base zero) ─────────────
      Substitui os "custos indiretos rateados por kg": fixo fica como fixo do mês (não entra no
      custo do pote). As despesas lançadas caem numa conta OBZ, para comparar orçado × realizado. */
-  var PACOTES_OBZ = ['Impostos', 'Ocupação', 'Marketing', 'Manutenção', 'Administrativo', 'Pessoal', 'Financeiro'];
+  /* v3 (30/11/2026, aprovado pelo Renan): pacotes e contas de uma gelateria artesanal */
+  var PACOTES_OBZ = ['Ocupação', 'Cozinha e operação', 'Pessoal', 'Marketing e vendas', 'Entregas', 'Administrativo', 'Financeiro', 'Impostos'];
   var CONTAS_PADRAO = [
     ['aluguel', 'Ocupação', 'Aluguel'], ['energia', 'Ocupação', 'Energia elétrica'], ['agua', 'Ocupação', 'Água'], ['gas', 'Ocupação', 'Gás'],
-    ['anuncios', 'Marketing', 'Impulsionamento / anúncios'], ['marca', 'Marketing', 'Materiais de marca (adesivos, impressos)'], ['degustacao', 'Marketing', 'Degustações e brindes'],
-    ['manutencao', 'Manutenção', 'Manutenção de equipamentos'], ['limpeza', 'Manutenção', 'Limpeza / utensílios'],
-    ['internet', 'Administrativo', 'Internet / celular'], ['contador', 'Administrativo', 'Contador'], ['bancarias', 'Financeiro', 'Taxas bancárias'], ['juros', 'Financeiro', 'Juros e multas'], ['das', 'Impostos', 'DAS do MEI (INSS + ICMS/ISS)'], ['outros-adm', 'Administrativo', 'Outros administrativos'],
-    ['prolabore', 'Pessoal', 'Pró-labore'], ['ajudante', 'Pessoal', 'Ajudante'],
+    ['limpeza', 'Cozinha e operação', 'Limpeza e higiene'], ['utensilios', 'Cozinha e operação', 'Utensílios e pequenos equipamentos'], ['manutencao', 'Cozinha e operação', 'Manutenção de equipamentos'],
+    ['prolabore', 'Pessoal', 'Pró-labore'], ['ajudante', 'Pessoal', 'Ajudante / diarista'],
+    ['anuncios', 'Marketing e vendas', 'Anúncios e redes'], ['degustacao', 'Marketing e vendas', 'Degustações e brindes'], ['marca', 'Marketing e vendas', 'Material impresso e marca'],
+    ['motoboy', 'Entregas', 'Motoboy / frete'], ['combustivel', 'Entregas', 'Combustível e estacionamento'],
+    ['contador', 'Administrativo', 'Contador'], ['internet', 'Administrativo', 'Internet / celular'], ['sistemas', 'Administrativo', 'Sistemas e assinaturas'], ['taxasdoc', 'Administrativo', 'Taxas, alvará e documentos'], ['outros-adm', 'Administrativo', 'Outros administrativos'],
+    ['bancarias', 'Financeiro', 'Taxas bancárias e Pix'], ['juros', 'Financeiro', 'Juros e multas'],
+    ['das', 'Impostos', 'DAS (MEI / Simples)'],
   ];
   var CAT_ANTIGA = { 'Marketing': 'anuncios', 'Embalagens': 'marca', 'Aluguel': 'aluguel', 'Energia': 'energia', 'Água': 'agua', 'Gás': 'gas', 'Equipamentos': 'manutencao', 'Taxas': 'bancarias', 'Outros': 'outros-adm' };
   function contasOBZ() {
@@ -178,6 +182,15 @@
       if (!por(D.config.obz, 'juros')) D.config.obz.push({ id: 'juros', pacote: 'Financeiro', nome: 'Juros e multas', valor: 0 });
       if (!D.config.regime) D.config.regime = { tipo: 'mei', inss: 0, icms: 1, iss: 0, aliq: 0, aliqIR: 0 };
       D.config.obzV2 = 1; mudou = true;
+    }
+    /* v3: pacotes renomeados, contas novas; o que já foi lançado migra pelo id da conta */
+    if (!D.config.obzV3) {
+      var PK3 = { 'Marketing': 'Marketing e vendas', 'Manutenção': 'Cozinha e operação' }, NM3 = {};
+      CONTAS_PADRAO.forEach(function (c) { NM3[c[0]] = c; });
+      D.config.obz.forEach(function (c) { if (PK3[c.pacote]) c.pacote = PK3[c.pacote]; if (NM3[c.id]) { c.pacote = NM3[c.id][1]; c.nome = NM3[c.id][2]; } if (PACOTES_OBZ.indexOf(c.pacote) < 0) c.pacote = 'Administrativo'; });
+      CONTAS_PADRAO.forEach(function (c) { if (!por(D.config.obz, c[0])) D.config.obz.push({ id: c[0], pacote: c[1], nome: c[2], valor: 0 }); });
+      D.config.obz.sort(function (x, y) { return PACOTES_OBZ.indexOf(x.pacote) - PACOTES_OBZ.indexOf(y.pacote); });
+      D.config.obzV3 = 1; mudou = true;
     }
     D.despesas.forEach(function (d) { var c0 = d.conta && por(D.config.obz, d.conta); if (c0 && d.categoria !== c0.nome) { d.categoria = c0.nome; mudou = true; } });
     D.despesas.forEach(function (d) { if (!d.conta) { var id = CAT_ANTIGA[d.categoria] || 'outros-adm', c = por(D.config.obz, id); d.conta = id; d.categoria = c ? c.nome : d.categoria; mudou = true; } });
