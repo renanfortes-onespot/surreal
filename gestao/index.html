@@ -10,15 +10,15 @@
 <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script>window.SG_BUILD='20261130202710';</script>
-<script src="../shared/versao.js?v=20261130202710"></script>
-<script src="../shared/config.js?v=20261130202710"></script>
-<script src="../shared/seed.js?v=20261130202710"></script>
-<script src="../shared/biblioteca.js?v=20261130202710"></script>
-<script src="../shared/core.js?v=20261130202710"></script>
+<script>window.SG_BUILD='20261130203150';</script>
+<script src="../shared/versao.js?v=20261130203150"></script>
+<script src="../shared/config.js?v=20261130203150"></script>
+<script src="../shared/seed.js?v=20261130203150"></script>
+<script src="../shared/biblioteca.js?v=20261130203150"></script>
+<script src="../shared/core.js?v=20261130203150"></script>
 <script src="../assets/excel-export.js"></script>
 <script src="../assets/pdf-export.js"></script>
-<script src="../shared/remote.js?v=20261130202710"></script>
+<script src="../shared/remote.js?v=20261130203150"></script>
 <style>
 /* ============================================================
    SURREAL — Painel de gestão (PC). OneSpot · 16/10/2026
@@ -319,71 +319,92 @@ table.dre tr.stat td{padding-top:4px;padding-bottom:8px;background:var(--cabec);
   .gr2,.split,.wz-2col,.frow.f3,.frow.f4{grid-template-columns:1fr;} .gr2 .gcard,.pilha .gcard{min-height:260px;}
   .view{overflow:auto;} .tsec{min-height:70vh;} .m-card.wiz{height:92vh;} .wz-2col{overflow:auto;}
 }
+
 /* ============================================================
-   ESTILO "FLEET" na paleta da Surreal — fundo chapado, tabelas só com filetes,
-   cabeçalhos pequenos, marca-d'água do arabesco. Cores: as da Surreal (azul-marinho).
+   LAYOUT NOVO (guia LAYOUT-NOVO.md, Fleethub dez/2026) — tokens da SURREAL
+   tela plana e silenciosa; só o dado e a cor da marca chamam atenção;
+   símbolo da marca grande e apagado ao fundo. Tudo quadrado, filete de 1 px.
    ============================================================ */
+:root{
+  --fundo:#15181F; --side:#1C2028; --card:rgba(255,255,255,.045); --card-brd:rgba(255,255,255,.10); --linha:rgba(255,255,255,.10);
+  --cabec:#252932; --txt:#F1F0EC; --txt2:#B6B4AE; --txt3:#8B8983; --txt4:#5E5D58; --hover:rgba(255,255,255,.065);
+  --acc:#5B9BFF; --acc2:#5B9BFF; --verde:#8DBF82; --vermelho:#E57A5C; --ambar:#E0A94E; --pop:#262A33; --inp:rgba(255,255,255,.04); --onespot:#F18F2F;
+}
+body.claro{
+  --fundo:#F2F2F0; --side:#E7E7E3; --card:rgba(28,27,25,.05); --card-brd:rgba(15,23,42,.12); --linha:rgba(15,23,42,.12);
+  --cabec:#E8E8E4; --txt:#1C1B19; --txt2:#4F4C47; --txt3:#86827A; --txt4:#B3B0A9; --hover:rgba(15,23,42,.06);
+  --acc:#173A8C; --acc2:#173A8C; --verde:#3E8E4A; --vermelho:#C4553A; --ambar:#B07A14; --pop:#FFFFFF; --inp:rgba(15,23,42,.04);
+}
 body{background:var(--fundo);}
+/* 1. fundo liso, app na janela inteira, nada arredondado, sem sombra, sem vidro */
 .app{position:absolute;inset:0;border-radius:0;border:0;box-shadow:none;}
 body.claro .app{border:0;box-shadow:none;}
-/* marca-d'água: arabesco da Surreal no canto inferior direito */
-.board{position:relative;}
-.board::after{content:"";position:absolute;right:-20px;bottom:10px;width:min(52vw,900px);aspect-ratio:1142/272;background:url(../img/simbolo-branco.png) no-repeat right bottom/contain;opacity:.05;pointer-events:none;z-index:5;}
-.board{overflow:hidden;}
-body.claro .board::after{background-image:url(../img/simbolo-navy.png);opacity:.07;}
-.top,.view{position:relative;z-index:1;} .ov,.modal,.toast,.ms-panel{z-index:60;}
-/* lateral */
-.side{width:250px;flex:0 0 250px;background:var(--side);border-right:1px solid var(--card-brd);backdrop-filter:none;padding:16px 10px 12px;}
-.s-logo{padding:4px 10px 14px;} .s-logo img{width:130px;}
-.s-sec{font-size:10px;letter-spacing:1.4px;color:var(--txt3);padding:14px 12px 6px;}
-.s-item{padding:8px 12px;border-radius:6px;font-size:13px;color:var(--txt2);}
+.card,.kpi,.btn,.inp,.seg,.seg button,.dimb,.busca,.mk div,.m-card,.ms-panel,.rfl,.tsel,.pendb,.ms-btn,.s-item,.lin,.gcard,.twrap{border-radius:0 !important;}
+.card,.kpi,.gcard{background:var(--card);border:1px solid var(--card-brd);box-shadow:none;}
+/* 3. menu lateral 264 px, sólido, filete à direita */
+.side{width:264px;flex:0 0 264px;background:var(--side);border-right:1px solid var(--card-brd);backdrop-filter:none;padding:18px 12px 14px;}
+.s-logo{padding:2px 10px 16px;} .s-logo img{width:132px;}
+.s-sec{font-size:9px;letter-spacing:1.6px;color:var(--txt3);padding:16px 12px 6px;}
+.s-item{padding:7px 12px;font-size:12.5px;font-weight:500;color:var(--txt2);}
 .s-item.on{background:var(--hover);color:var(--txt);font-weight:600;}
-.s-item svg{color:var(--txt3);width:15px;height:15px;} .s-item.on svg,.s-item:hover svg{color:var(--txt);} body.claro .s-item svg{color:var(--txt3);}
-.s-user .av{background:linear-gradient(145deg,var(--acc2),var(--acc));color:#fff;}
+.s-item svg{width:15px;height:15px;color:var(--acc);} body.claro .s-item svg{color:var(--acc);}
+.s-user .av{border-radius:50% !important;background:var(--acc);color:#fff;}
 .s-por b{color:var(--onespot);}
-/* topo: título grande e linha laranja */
-.top{padding:22px 28px 10px;}
-.top h1{font-size:30px;font-weight:700;letter-spacing:-.6px;}
-.top .sub{color:var(--acc2);font-size:12.5px;font-weight:700;letter-spacing:.2px;margin-top:6px;text-transform:none;}
-.ms-btn{font-size:13px;color:var(--txt);font-weight:500;} .ms-btn:hover,.ms-wrap.ativo .ms-btn{background:var(--hover);}
-.ms-cnt{background:var(--acc2);color:#fff;}
+/* título 40 px, subtítulo na cor da marca */
+.top{padding:24px 28px 0;}
+.top h1{font-size:40px;font-weight:600;letter-spacing:-.6px;line-height:1.1;}
+.top .sub{font-size:12.5px;font-weight:500;letter-spacing:2px;color:var(--acc);margin-top:12px;text-transform:uppercase;}
+.ms-btn{font-size:12.5px;color:var(--txt2);font-weight:500;} .ms-btn svg{color:var(--acc);} .ms-btn:hover,.ms-wrap.ativo .ms-btn{background:var(--hover);color:var(--txt);}
+.ms-cnt{border-radius:9px !important;background:var(--acc);color:#fff;}
+.ms-panel{background:var(--pop);box-shadow:0 10px 28px rgba(0,0,0,.35);} body.claro .ms-panel{box-shadow:0 10px 28px rgba(15,23,42,.14);}
 .ms-opt input[type=checkbox]{accent-color:var(--acc);} .ms-only{color:var(--acc);}
-.tema{border-color:var(--txt);background:linear-gradient(90deg,var(--txt) 50%,transparent 50%);width:24px;height:24px;}
+.tema{border-color:var(--txt);background:linear-gradient(90deg,var(--txt) 50%,transparent 50%);}
 .pendb{background:transparent;border-color:var(--ambar);}
-.view{padding:0 28px 28px;}
-/* cards chapados, raio pequeno */
-.card{border-radius:8px;border:1px solid var(--card-brd);background:var(--card);}
-.tsec{padding:14px 18px 14px;}
-.ttit{font-size:16px;font-weight:800;} .tsub{font-size:12px;color:var(--txt2);}
-.twrap{border:0;border-radius:0;background:transparent;}
-body.claro .twrap{background:transparent;}
-/* hero e KPIs */
-.hl{color:var(--txt3);letter-spacing:1.2px;} .hv{font-weight:800;letter-spacing:-1.5px;}
-.kpi{border-radius:8px;} .kpi .kl{color:var(--txt3);letter-spacing:1.1px;} .kpi .kv{font-weight:800;}
-/* tabelas: só filetes, cabeçalho pequeno em caixa alta, total com fundo leve */
-table.dre thead th,table.dre.dmes thead th{background:transparent;color:var(--txt3);font-size:10px;letter-spacing:1px;padding:12px 10px;border-bottom:1px solid var(--card-brd);}
-table.dre td{padding:12px 10px;border-bottom:1px solid var(--linha);color:var(--txt);}
-table.dre td.conta{font-weight:500;}
+/* miolo: 28 px dos lados e embaixo, vão de 12 px */
+.view{padding:10px 28px 28px;gap:12px;}
+.split,.kpis,.gr2,.pilha{gap:12px;}
+/* 4. cards de número */
+.kpi{padding:16px 20px 14px;min-height:138px;}
+.kpi .kl{font-size:13px;font-weight:500;color:var(--txt2);text-transform:none;letter-spacing:0;}
+.kpi .kv{font-size:30px;font-weight:800;color:var(--txt);line-height:1.1;padding:4px 0 3px;margin-top:0;}
+.kpi .km{font-size:12.5px;font-weight:600;color:var(--txt3);margin-top:auto;padding-top:8px;}
+.hl{font-size:13px;font-weight:500;color:var(--txt2);text-transform:none;letter-spacing:0;}
+.hv{font-size:30px;font-weight:800;letter-spacing:-.4px;color:var(--txt);}
+.hd div{font-size:12.5px;color:var(--txt2);} .hd b{color:var(--txt);}
+.mk div{background:var(--card);border:1px solid var(--card-brd);}
+/* 5. gráficos */
+.gcard{padding:12px 16px 10px;} .gtit{font-size:14px;font-weight:700;} .gsub{font-size:10.5px;color:var(--txt3);margin:7px 0 6px;}
+/* 6. tabelas direto no fundo */
+.card.tsec{background:transparent;border:0;padding:0;}
+.twrap{border:0;background:transparent;} body.claro .twrap{background:transparent;}
+.thead-row{margin-bottom:12px;} .ttit{font-size:14px;font-weight:700;} .tsub{font-size:12px;color:var(--txt3);}
+table.dre{font-size:12px;}
+table.dre thead th,table.dre.dmes thead th{background:var(--cabec);color:var(--txt2);font-size:11px;font-weight:700;letter-spacing:.4px;padding:9px 12px;border-bottom:0;}
+table.dre td{padding:9px 12px;border-bottom:1px solid var(--card-brd);color:var(--txt);font-weight:400;}
+table.dre td.conta{font-weight:600;}
 table.dre tbody tr:nth-child(even) td,body.claro table.dre tbody tr:nth-child(even) td{background:transparent;}
 table.dre tbody tr:hover td{background:var(--hover);}
-table.dre tr.total td{background:transparent;border-top:1px solid var(--card-brd);border-bottom:1px solid var(--card-brd);font-weight:800;}
-table.dre.dmes tr.total td{background:transparent;}
-table.dre.dmes tr.total.fim td{background:var(--cabec);}
-table.dre tbody tr.total:last-child td{background:var(--cabec);}
-table.dre .sep-l{border-left:1px solid var(--card-brd);}
+table.dre .sep-l{border-left:0;padding-left:18px;}
+table.dre tr.total td{background:transparent;border-top:1px solid var(--card-brd);font-weight:700;}
+table.dre tbody tr.total:last-child td,table.dre.dmes tr.total.fim td,table.dre tr.total.fim td{background:var(--cabec);font-weight:700;}
+table.dre.dmes td.sel{background:var(--hover);}
 .cg{color:var(--verde);font-weight:700;} .cr{color:var(--vermelho);font-weight:700;}
 .st.vd{color:var(--verde);} .st.am{color:var(--ambar);} .st.vm{color:var(--vermelho);}
-/* botões e campos */
-.btn{border-radius:6px;font-weight:600;} .btn.pri{background:var(--acc);color:#fff;border-color:var(--acc);} .btn.pri:hover{filter:brightness(1.08);}
-.inp{border-radius:6px;background:var(--inp);border-color:var(--card-brd);} .inp:focus{border-color:var(--acc);}
-.seg button.on{background:var(--acc);color:#fff;}
-.dimb.on{background:var(--acc);color:#fff;border-color:var(--acc);}
-.busca{border-radius:6px;}
-/* modal */
-.m-card{border-radius:10px;border:1px solid var(--card-brd);background:var(--card);}
-.ms-panel,.rfl{border-radius:8px;}
-/* gráficos: cor de série */
-.gcard{border-radius:8px;}
+.nota{margin-top:12px;}
+/* 7. botões e campos: quadrados, só contorno; o primário preenchido na cor da marca */
+.btn{border:1px solid var(--card-brd);color:var(--txt2);font-weight:600;} .btn:hover{background:var(--hover);color:var(--txt);}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff;}
+.inp{background:var(--inp);border-color:var(--card-brd);} .inp:focus{border-color:var(--acc);}
+.seg{background:transparent;border:1px solid var(--card-brd);padding:0;gap:0;} .seg button{color:var(--txt2);} .seg button.on{background:var(--acc);color:#fff;}
+.dimb{border:1px solid var(--card-brd);color:var(--txt2);} .dimb.on{background:var(--acc);color:#fff;border-color:var(--acc);}
+.m-card{background:var(--pop);border:1px solid var(--card-brd);box-shadow:0 10px 28px rgba(0,0,0,.35);}
+/* 9. valor principal sempre na cor do texto; verde/vermelho só no desvio e na margem */
+.hv.cg,.hv.cr,.kpi .kv .cg,.kpi .kv .cr,.hd b.cg,.hd b.cr{color:var(--txt);}
+/* 8. símbolo da marca ao fundo: uma vez, grande, à direita, atravessando os cards */
+.board{position:relative;overflow:hidden;}
+.board::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;opacity:.055;background:url(../img/simbolo-branco.png) no-repeat right 36px center/auto 78%;}
+body.claro .board::after{background-image:url(../img/simbolo-navy.png);opacity:.06;}
+.top,.view{position:relative;z-index:1;}
 </style>
 </head>
 <body>
