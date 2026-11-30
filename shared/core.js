@@ -562,6 +562,7 @@
   /* garante a tabela inteira no cadastro: roda uma vez por banco (config.bibV) e cria todo ingrediente da planilha
      que ainda não exista pelo nome; os parecidos também entram (quem quiser junta depois). Chamado quando o banco carrega. */
   function bibGarantir() {
+    dedupInsumos();
     if (!window.SG_BIB || (D.config && D.config.bibV >= 1)) return 0;
     var P = bibPlano(), marc = {}; P.novos.forEach(function (x) { marc[x.k] = 1; });
     var r = bibImportar(P, marc); D.config.bibV = 1; salvar(true); return r.novos;
@@ -586,21 +587,36 @@
     });
     return pares;
   }
+  /* funde o insumo a no b: receitas, compras, contagens, tamanhos e config apontam para b; b herda custo/mínimo/composição se não tiver; a é apagado */
+  function fundirInsumo(a, b) {
+    if (!a || !b || a.id === b.id) return false;
+    D.receitas.forEach(function (r) { var ja = r.itens.filter(function (x) { return x.insumo === b.id; })[0];
+      r.itens.slice().forEach(function (x) { if (x.insumo !== a.id) return; if (ja) { ja.g = (+ja.g || 0) + (+x.g || 0); r.itens.splice(r.itens.indexOf(x), 1); } else x.insumo = b.id; }); });
+    D.compras.forEach(function (c) { if (c.insumo === a.id) c.insumo = b.id; });
+    (D.contagens || []).forEach(function (c) { if (c.insumos && a.id in c.insumos) { c.insumos[b.id] = (+c.insumos[b.id] || 0) + (+c.insumos[a.id] || 0); delete c.insumos[a.id]; } });
+    D.tamanhos.forEach(function (t) { if (t.pote === a.id) t.pote = b.id; });
+    ['embalagemPote', 'kitEntrega'].forEach(function (k) { if (D.config[k]) D.config[k] = D.config[k].map(function (id) { return id === a.id ? b.id : id; }); });
+    if (!(b.custoManual > 0) && a.custoManual > 0) { b.custoManual = a.custoManual; b.estimado = !!a.estimado; }
+    if (!(b.min > 0) && a.min > 0) b.min = a.min;
+    if (!b.comp && a.comp) b.comp = a.comp;
+    if (!b.bib && a.bib) b.bib = a.bib;
+    var i = D.insumos.indexOf(a); if (i >= 0) D.insumos.splice(i, 1);
+    return true;
+  }
   function bibJuntar(pares) {
     var n = 0;
-    pares.forEach(function (p) {
-      var a = p.antigo, b = p.novo; if (!a || !b || a.id === b.id) return;
-      D.receitas.forEach(function (r) { var ja = r.itens.filter(function (x) { return x.insumo === b.id; })[0];
-        r.itens.slice().forEach(function (x) { if (x.insumo !== a.id) return; if (ja) { ja.g = (+ja.g || 0) + (+x.g || 0); r.itens.splice(r.itens.indexOf(x), 1); } else x.insumo = b.id; }); });
-      D.compras.forEach(function (c) { if (c.insumo === a.id) c.insumo = b.id; });
-      (D.contagens || []).forEach(function (c) { if (c.insumos && a.id in c.insumos) { c.insumos[b.id] = (+c.insumos[b.id] || 0) + (+c.insumos[a.id] || 0); delete c.insumos[a.id]; } });
-      D.tamanhos.forEach(function (t) { if (t.pote === a.id) t.pote = b.id; });
-      ['embalagemPote', 'kitEntrega'].forEach(function (k) { if (D.config[k]) D.config[k] = D.config[k].map(function (id) { return id === a.id ? b.id : id; }); });
-      if (!(b.custoManual > 0) && a.custoManual > 0) { b.custoManual = a.custoManual; b.estimado = !!a.estimado; }
-      if (!(b.min > 0) && a.min > 0) b.min = a.min;
-      if (!b.comp && a.comp) b.comp = a.comp;
-      D.insumos.splice(D.insumos.indexOf(a), 1); n++;
-    });
+    pares.forEach(function (p) { if (fundirInsumo(p.antigo, p.novo)) n++; });
+    if (n) salvar(true); return n;
+  }
+  /* insumos com o MESMO nome (aconteceu quando PC e app carregaram a planilha ao mesmo tempo): fica um só —
+     o mais usado em receitas, depois o mais antigo. Roda ao abrir; sem duplicado não faz nada. */
+  function dedupInsumos() {
+    var g = {}, n = 0;
+    D.insumos.forEach(function (i) { var k = (i.tipo || 'ingrediente') + '|' + bibNorm(i.nome); (g[k] = g[k] || []).push(i); });
+    Object.keys(g).forEach(function (k) { var l = g[k]; if (l.length < 2) return;
+      function usos(i) { var u = 0; D.receitas.forEach(function (r) { if (r.itens.some(function (x) { return x.insumo === i.id; })) u++; }); D.compras.forEach(function (c) { if (c.insumo === i.id) u++; }); return u; }
+      l.sort(function (a, b) { return usos(b) - usos(a) || (a.comp ? 0 : 1) - (b.comp ? 0 : 1) || String(a.id).localeCompare(String(b.id)); });
+      var fica = l[0]; l.slice(1).forEach(function (a) { if (fundirInsumo(a, fica)) n++; }); });
     if (n) salvar(true); return n;
   }
   /* ── ORDENS DE PRODUÇÃO: o 'pedido' da cozinha ──
@@ -655,7 +671,7 @@
     get D() { return D; },
     brl: brl, brl0: brl0, pct: pct, num: num, hoje: hoje, dataBR: dataBR, dataCurta: dataCurta, nomeMes: nomeMes, mesAtual: mesAtual, addMes: addMes, MES3: MES3,
     insumo: insumo, receita: receita, produto: produto, produtosReceita: produtosReceita, produtoPadrao: produtoPadrao, produtoLote: produtoLote, tamanho: tamanho, canal: canal, cliente: cliente,
-    ultimaCompra: ultimaCompra, bibPlano: bibPlano, bibImportar: bibImportar, bibLimpaCusto: bibLimpaCusto, bibGarantir: bibGarantir, ordem: ordem, opLotes: opLotes, opNecessidade: opNecessidade, opSugerir: opSugerir, opConcluir: opConcluir, bibDuplicados: bibDuplicados, bibJuntar: bibJuntar, custoInsumo: custoInsumo, custoReceitaKg: custoReceitaKg, pesoReceita: pesoReceita, composicao: composicao, balanco: balanco, compInsumo: compInsumo, faixasBal: faixasBal, balTipo: balTipo, BAL_COLS: BAL_COLS, BAL_TIPOS: BAL_TIPOS,
+    ultimaCompra: ultimaCompra, bibPlano: bibPlano, bibImportar: bibImportar, bibLimpaCusto: bibLimpaCusto, bibGarantir: bibGarantir, ordem: ordem, opLotes: opLotes, opNecessidade: opNecessidade, opSugerir: opSugerir, opConcluir: opConcluir, bibDuplicados: bibDuplicados, bibJuntar: bibJuntar, dedupInsumos: dedupInsumos, fundirInsumo: fundirInsumo, custoInsumo: custoInsumo, custoReceitaKg: custoReceitaKg, pesoReceita: pesoReceita, composicao: composicao, balanco: balanco, compInsumo: compInsumo, faixasBal: faixasBal, balTipo: balTipo, BAL_COLS: BAL_COLS, BAL_TIPOS: BAL_TIPOS,
     indiretosMes: indiretosMes, indiretoKg: indiretoKg, contasOBZ: contasOBZ, contaOBZ: contaOBZ, pacoteDespesa: pacoteDespesa, obzPorPacote: obzPorPacote, PACOTES_OBZ: PACOTES_OBZ, custoPote: custoPote, taxaCanal: taxaCanal,
     precoTabela: precoTabela, definirPreco: definirPreco, precificar: precificar, metaPotes: metaPotes,
     totalVenda: totalVenda, potesVenda: potesVenda, resultadoVenda: resultadoVenda, vendasMes: vendasMes, nomeItem: nomeItem, nomeCliente: nomeCliente,
