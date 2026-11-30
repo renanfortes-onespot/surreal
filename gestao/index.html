@@ -10,15 +10,15 @@
 <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script>window.SG_BUILD='20261130203150';</script>
-<script src="../shared/versao.js?v=20261130203150"></script>
-<script src="../shared/config.js?v=20261130203150"></script>
-<script src="../shared/seed.js?v=20261130203150"></script>
-<script src="../shared/biblioteca.js?v=20261130203150"></script>
-<script src="../shared/core.js?v=20261130203150"></script>
+<script>window.SG_BUILD='20261130203502';</script>
+<script src="../shared/versao.js?v=20261130203502"></script>
+<script src="../shared/config.js?v=20261130203502"></script>
+<script src="../shared/seed.js?v=20261130203502"></script>
+<script src="../shared/biblioteca.js?v=20261130203502"></script>
+<script src="../shared/core.js?v=20261130203502"></script>
 <script src="../assets/excel-export.js"></script>
 <script src="../assets/pdf-export.js"></script>
-<script src="../shared/remote.js?v=20261130203150"></script>
+<script src="../shared/remote.js?v=20261130203502"></script>
 <style>
 /* ============================================================
    SURREAL — Painel de gestão (PC). OneSpot · 16/10/2026
@@ -372,8 +372,8 @@ body.claro .app{border:0;box-shadow:none;}
 .hv{font-size:30px;font-weight:800;letter-spacing:-.4px;color:var(--txt);}
 .hd div{font-size:12.5px;color:var(--txt2);} .hd b{color:var(--txt);}
 .mk div{background:var(--card);border:1px solid var(--card-brd);}
-/* 5. gráficos */
-.gcard{padding:12px 16px 10px;} .gtit{font-size:14px;font-weight:700;} .gsub{font-size:10.5px;color:var(--txt3);margin:7px 0 6px;}
+/* 5. gráficos: direto no fundo, como as tabelas */
+.gcard,.card.gcard{background:transparent;border:0;padding:0 0 10px;} .gtit{font-size:14px;font-weight:700;} .gsub{font-size:10.5px;color:var(--txt3);margin:7px 0 6px;}
 /* 6. tabelas direto no fundo */
 .card.tsec{background:transparent;border:0;padding:0;}
 .twrap{border:0;background:transparent;} body.claro .twrap{background:transparent;}
@@ -399,10 +399,10 @@ table.dre.dmes td.sel{background:var(--hover);}
 .dimb{border:1px solid var(--card-brd);color:var(--txt2);} .dimb.on{background:var(--acc);color:#fff;border-color:var(--acc);}
 .m-card{background:var(--pop);border:1px solid var(--card-brd);box-shadow:0 10px 28px rgba(0,0,0,.35);}
 /* 9. valor principal sempre na cor do texto; verde/vermelho só no desvio e na margem */
-.hv.cg,.hv.cr,.kpi .kv .cg,.kpi .kv .cr,.hd b.cg,.hd b.cr{color:var(--txt);}
+.hv,.hv *,.kpi .kv,.kpi .kv *,.hd b,.hd b *{color:var(--txt) !important;}
 /* 8. símbolo da marca ao fundo: uma vez, grande, à direita, atravessando os cards */
 .board{position:relative;overflow:hidden;}
-.board::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;opacity:.055;background:url(../img/simbolo-branco.png) no-repeat right 36px center/auto 78%;}
+.board::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;opacity:.055;background:url(../img/simbolo-branco.png) no-repeat left 36px center/auto 78%;}
 body.claro .board::after{background-image:url(../img/simbolo-navy.png);opacity:.06;}
 .top,.view{position:relative;z-index:1;}
 </style>
