@@ -119,7 +119,8 @@
      (coar o iogurte concentra os sólidos). POD e PAC por kg da mistura. Temperatura de serviço
      = −PAC/25 (convenção da planilha). Sub-receita entra com a composição calculada dela. */
   var BAL_COLS = [['acu', 'Açúcares'], ['gor', 'Gorduras'], ['sngl', 'SNGL'], ['os', 'Outros sólidos'], ['st', 'Sólidos totais'], ['agua', 'Água'], ['pod', 'POD'], ['pac', 'PAC']];
-  var BAL_TIPOS = { leite: 'Gelato de leite', fruta: 'Gelato de leite com fruta', sorbet: 'Sorbet', choc_agua: 'Chocolate (base de água)', vegana: 'Base vegana', none: 'Sem faixa (cobertura / base)' };
+  var BAL_TIPOS = { leite: 'Gelato de leite', fruta: 'Gelato de leite com fruta', sorbet: 'Sorbet', choc_agua: 'Chocolate (base de água)', vegana: 'Base vegana', none: 'Complemento (sem faixa)' };
+  var BAL_MENU = ['leite', 'sorbet', 'none'];   // o que aparece para escolher; os outros tipos continuam valendo nas receitas que já usam
   function faixasBal() { return D.config.balanco || (window.SG_BIB && SG_BIB.faixas) || {}; }
   function compInsumo(id) { var i = insumo(id); return i && i.comp ? i.comp : null; }
   function balTipo(r) { return r.bal || (r.tipo === 'sabor' ? 'leite' : 'none'); }
@@ -692,7 +693,7 @@
     get D() { return D; },
     brl: brl, brl0: brl0, pct: pct, num: num, hoje: hoje, dataBR: dataBR, dataCurta: dataCurta, nomeMes: nomeMes, mesAtual: mesAtual, addMes: addMes, MES3: MES3,
     insumo: insumo, receita: receita, produto: produto, produtosReceita: produtosReceita, produtoPadrao: produtoPadrao, produtoLote: produtoLote, tamanho: tamanho, canal: canal, cliente: cliente,
-    ultimaCompra: ultimaCompra, bibPlano: bibPlano, bibImportar: bibImportar, bibLimpaCusto: bibLimpaCusto, bibGarantir: bibGarantir, ordem: ordem, opLotes: opLotes, opNecessidade: opNecessidade, opSugerir: opSugerir, potesBaixos: potesBaixos, opConcluir: opConcluir, bibDuplicados: bibDuplicados, bibJuntar: bibJuntar, dedupInsumos: dedupInsumos, fundirInsumo: fundirInsumo, custoInsumo: custoInsumo, custoReceitaKg: custoReceitaKg, pesoReceita: pesoReceita, composicao: composicao, balanco: balanco, compInsumo: compInsumo, faixasBal: faixasBal, balTipo: balTipo, BAL_COLS: BAL_COLS, BAL_TIPOS: BAL_TIPOS,
+    ultimaCompra: ultimaCompra, bibPlano: bibPlano, bibImportar: bibImportar, bibLimpaCusto: bibLimpaCusto, bibGarantir: bibGarantir, ordem: ordem, opLotes: opLotes, opNecessidade: opNecessidade, opSugerir: opSugerir, potesBaixos: potesBaixos, opConcluir: opConcluir, bibDuplicados: bibDuplicados, bibJuntar: bibJuntar, dedupInsumos: dedupInsumos, fundirInsumo: fundirInsumo, custoInsumo: custoInsumo, custoReceitaKg: custoReceitaKg, pesoReceita: pesoReceita, composicao: composicao, balanco: balanco, compInsumo: compInsumo, faixasBal: faixasBal, balTipo: balTipo, BAL_MENU: BAL_MENU, BAL_COLS: BAL_COLS, BAL_TIPOS: BAL_TIPOS,
     indiretosMes: indiretosMes, indiretoKg: indiretoKg, contasOBZ: contasOBZ, contaOBZ: contaOBZ, pacoteDespesa: pacoteDespesa, obzPorPacote: obzPorPacote, PACOTES_OBZ: PACOTES_OBZ, custoPote: custoPote, taxaCanal: taxaCanal,
     precoTabela: precoTabela, definirPreco: definirPreco, precificar: precificar, metaPotes: metaPotes,
     totalVenda: totalVenda, potesVenda: potesVenda, resultadoVenda: resultadoVenda, vendasMes: vendasMes, nomeItem: nomeItem, nomeCliente: nomeCliente,

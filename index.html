@@ -13,13 +13,13 @@
 <link rel="icon" href="img/icone-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script>window.SG_BUILD='20261130205922';</script>
-<script src="shared/versao.js?v=20261130205922"></script>
-<script src="shared/config.js?v=20261130205922"></script>
-<script src="shared/seed.js?v=20261130205922"></script>
-<script src="shared/biblioteca.js?v=20261130205922"></script>
-<script src="shared/core.js?v=20261130205922"></script>
-<script src="shared/remote.js?v=20261130205922"></script>
+<script>window.SG_BUILD='20261201081953';</script>
+<script src="shared/versao.js?v=20261201081953"></script>
+<script src="shared/config.js?v=20261201081953"></script>
+<script src="shared/seed.js?v=20261201081953"></script>
+<script src="shared/biblioteca.js?v=20261201081953"></script>
+<script src="shared/core.js?v=20261201081953"></script>
+<script src="shared/remote.js?v=20261201081953"></script>
 <style>
 /* ============================================================
    SURREAL · gelato artesanal — app (PWA)
@@ -694,7 +694,7 @@ function salvaContagem(modo){
 
 /* PRODUÇÃO */
 TELAS.producaoNova = function(){
-  var rs=D().receitas.filter(function(r){return r.tipo!=='base';});
+  var rs=D().receitas.slice();
   var h = cab('pote','Registrar produção','Lote feito hoje: baixa os insumos e soma os potes');
   h += '<div class="campo"><label>Sabor / receita</label><select id="prRec" onchange="prCalc()">'+opts(rs,'chocolate')+'</select></div>';
   h += '<div class="lado"><div class="campo"><label>Mistura (gramas)</label><input id="prKg" inputmode="decimal" value="1000" oninput="prCalc()"></div><div class="campo"><label>Data</label><input id="prData" type="date" value="'+SG.hoje()+'"></div></div>';
@@ -1087,10 +1087,10 @@ TELAS.clientes = function(a){
     + l.map(function(c){ return li({ic:c.tipo==='revenda'?'cami':'pessoas', cor:c.tipo==='revenda'?'ac':'', t:esc(c.nome), s:(c.tipo==='revenda'?'Revenda':'Consumidor')+(ult[c.id]?' · último pedido '+SG.dataBR(ult[c.id]):''), v:SG.brl(tot[c.id]||0)}); }).join('');
 };
 TELAS.fichas = function(){
-  var tipos={sabor:'Sabores', cobertura:'Coberturas e caldas', base:'Bases'};
+  var tipos={sabor:'Sabores', cobertura:'Complementos'};
   var h=cab('frasco','Receitas','Custo por kg e balanceamento · toque para ver a ficha');
   h+='<button class="btn" style="margin:0 0 12px" onclick="novaReceitaApp()">'+ic('mais1')+'Nova receita</button>';
-  Object.keys(tipos).forEach(function(t){ var rs=D().receitas.filter(function(r){return r.tipo===t;}); if(!rs.length) return;
+  Object.keys(tipos).forEach(function(t){ var rs=D().receitas.filter(function(r){return (r.tipo==='sabor'?'sabor':'cobertura')===t;}); if(!rs.length) return;
     h+='<div class="sec" style="margin-top:10px">'+tipos[t]+'</div>' + rs.map(function(r){ var ck=SG.custoReceitaKg(r.id); return li({ic:'frasco', cor:r.itens.length?'':'am', t:esc(r.nome), s:r.itens.length?r.itens.length+' ingredientes':'sem ingredientes — toque para montar', v:SG.brl(ck), vs:'por kg', on:"abre('ficha',{id:'"+r.id+"'})"}); }).join(''); });
   return h;
 };
@@ -1120,8 +1120,8 @@ function editaReceitaApp(id){ RF=JSON.parse(JSON.stringify(SG.receita(id))); if(
 TELAS.receitaForm = function(){
   var h=cab('frasco', RF.id?'Editar receita':'Nova receita', 'Gramas de cada ingrediente · o custo e o balanço recalculam ao salvar');
   h+='<div class="campo"><label>Nome</label><input id="rfNome" placeholder="Ex.: Pistache" value="'+esc(RF.nome||'')+'" oninput="RF.nome=this.value"></div>';
-  h+='<div class="campo"><label>Tipo</label><div class="seg">'+[['sabor','Sabor'],['cobertura','Cobertura'],['base','Base']].map(function(o){ return '<button class="'+(o[0]===RF.tipo?'on':'')+'" onclick="rfTipoApp(\''+o[0]+'\')">'+o[1]+'</button>'; }).join('')+'</div></div>';
-  h+='<div class="lado"><div class="campo"><label>Balanceamento</label><select id="rfBal" onchange="RF.bal=this.value">'+Object.keys(SG.BAL_TIPOS).map(function(k){ return '<option value="'+k+'"'+(k===RF.bal?' selected':'')+'>'+esc(SG.BAL_TIPOS[k])+'</option>'; }).join('')+'</select></div>'
+  h+='<div class="campo"><label>Tipo</label><div class="seg">'+[['sabor','Sabor'],['cobertura','Complemento']].map(function(o){ return '<button class="'+(o[0]===(RF.tipo==='sabor'?'sabor':'cobertura')?'on':'')+'" onclick="rfTipoApp(\''+o[0]+'\')">'+o[1]+'</button>'; }).join('')+'</div></div>';
+  h+='<div class="lado"><div class="campo"><label>Balanceamento</label><select id="rfBal" onchange="RF.bal=this.value">'+(function(){ var ks=SG.BAL_MENU.slice(); if(RF.bal&&ks.indexOf(RF.bal)<0) ks.push(RF.bal); return ks.map(function(k){ return '<option value="'+k+'"'+(k===RF.bal?' selected':'')+'>'+esc(SG.BAL_TIPOS[k])+'</option>'; }).join(''); })()+'</select></div>'
     + '<div class="campo"><label>Rende (g)</label><input id="rfRend" inputmode="decimal" value="'+nvA(RF.rendKg*1000)+'" oninput="RF.rendKg=(numIn(this.value)||0)/1000"></div></div>';
   if(RF.tipo==='sabor') h+='<div class="tg'+(RF.cardapio!==false?' on':'')+'" onclick="RF.cardapio=!(RF.cardapio!==false);this.classList.toggle(\'on\')"><div><b>Vende no cardápio</b><span>Cria e mantém o produto com o nome da receita</span></div><div class="sw"></div></div>';
   h+='<div class="sec">Ingredientes<span class="cont" id="rfTot"></span></div><div class="itens" id="rfItens"></div>';
@@ -1134,7 +1134,7 @@ TELAS.receitaForm = function(){
 TELAS.receitaForm_depois = function(){ rfItensApp(); };
 function nvA(v){ return v==null||isNaN(v)?'':String(Math.round(v*10)/10).replace('.',','); }
 function rfTipoApp(t){ RF.tipo=t; RF.bal=SG.balTipo(RF); render(); }
-BSC.rf={ itens:function(){ var id=RF&&RF.id; return D().insumos.filter(function(i){return i.tipo==='ingrediente';}).map(function(i){ return {id:'i:'+i.id, n:i.nome, s:(i.cat||'Outros')+(i.comp?'':' · sem composição')}; }).concat(D().receitas.filter(function(x){return x.id!==id;}).map(function(x){ return {id:'r:'+x.id, n:x.nome, s:'Sub-receita'}; })); },
+BSC.rf={ itens:function(){ var id=RF&&RF.id; return D().insumos.filter(function(i){return i.tipo==='ingrediente';}).map(function(i){ var c=i.comp; return {id:'i:'+i.id, n:i.nome, s:(i.cat||'Outros')+(c?' · açúc. '+SG.num(c.acu*100,0)+' · gord. '+SG.num(c.gor*100,0)+' · SNGL '+SG.num(c.sngl*100,0)+'%':' · sem composição')}; }).concat(D().receitas.filter(function(x){return x.id!==id;}).map(function(x){ return {id:'r:'+x.id, n:x.nome, s:'Sub-receita'}; })); },
   pick:function(){ var v=$('rfIns').value; if(!v) return; var it=v[0]==='i'?{insumo:v.slice(2),g:0}:{receita:v.slice(2),g:0}; var ja=RF.itens.filter(function(x){return x.insumo===it.insumo&&x.receita===it.receita;})[0]; if(!ja) RF.itens.push(it); $('rfQ').value=''; $('rfIns').value=''; rfItensApp(); setTimeout(function(){ var ins=document.querySelectorAll('#rfItens input[data-k]'); var k=RF.itens.indexOf(ja||it); if(ins[k]) ins[k].focus(); },0); } };
 function rfNomeItem(it){ if(it.insumo){ var i=SG.insumo(it.insumo); return i?i.nome:'?'; } var r=SG.receita(it.receita); return r?r.nome+' (sub-receita)':'?'; }
 function rfItensApp(){
