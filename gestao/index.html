@@ -10,15 +10,15 @@
 <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script>window.SG_BUILD='20261201092306';</script>
-<script src="../shared/versao.js?v=20261201092306"></script>
-<script src="../shared/config.js?v=20261201092306"></script>
-<script src="../shared/seed.js?v=20261201092306"></script>
-<script src="../shared/biblioteca.js?v=20261201092306"></script>
-<script src="../shared/core.js?v=20261201092306"></script>
+<script>window.SG_BUILD='20261201092423';</script>
+<script src="../shared/versao.js?v=20261201092423"></script>
+<script src="../shared/config.js?v=20261201092423"></script>
+<script src="../shared/seed.js?v=20261201092423"></script>
+<script src="../shared/biblioteca.js?v=20261201092423"></script>
+<script src="../shared/core.js?v=20261201092423"></script>
 <script src="../assets/excel-export.js"></script>
 <script src="../assets/pdf-export.js"></script>
-<script src="../shared/remote.js?v=20261201092306"></script>
+<script src="../shared/remote.js?v=20261201092423"></script>
 <style>
 /* ============================================================
    SURREAL — Painel de gestão (PC). OneSpot · 16/10/2026
@@ -1059,15 +1059,17 @@ VIEWS.simulador=function(){
     {n:'Receita bruta', v:T.rec, tot:1},
     {n:'(−) Deduções', v:-(T.taxa+T.imp), g:'ded', f:[['Taxas de canal (iFood, maquininha)', -T.taxa],['Impostos sobre venda', -T.imp]]},
     {n:'= Receita líquida', v:T.liq, tot:1},
-    {n:'(−) Custos variáveis (VBZ)', v:-(T.ingr+T.emb+T.kit), g:'vbz', f:[['Ingredientes (gelato + cobertura)', -T.ingr],['Embalagem (pote, lacre, adesivo)', -T.emb],['Kit entrega (saco térmico, sacola)', -T.kit]]},
-    {n:'= Margem de contribuição', v:T.mc, tot:1},
-    {n:'(−) Custos fixos do mês (OBZ)', v:-fixT, g:'obz', f:SG.PACOTES_OBZ.map(function(pc){ return [pc, -(obzP[pc]||0)]; })},
-    {n:'= Lucro', v:T.lucro, tot:1, cor:1}
-  ];
+    {n:'(−) Custo dos produtos (CMV)', v:-(T.ingr+T.emb), g:'cmv', f:[['Ingredientes (gelato + cobertura)', -T.ingr],['Embalagem (pote, lacre, adesivo)', -T.emb]]},
+    {n:'= Lucro bruto', v:T.liq-T.ingr-T.emb, tot:1},
+    {n:'(−) Despesas variáveis de venda', v:-T.kit, l:1},
+    {n:'= Margem de contribuição', v:T.mc, tot:1}
+  ].concat(SG.PACOTES_OBZ.map(function(pc){ return {n:'(−) '+pc, v:-(obzP[pc]||0), l:1}; }))
+   .concat([{n:'= Lucro', v:T.lucro, tot:1, cor:1}]);
   var lin=function(n,v,cls,estilo,clk,cor){ return '<tr'+(cls?' class="'+cls+'"':'')+(clk||'')+'><td class="conta"'+(estilo||'')+'>'+n+'</td><td class="num">'+(cor?'<span class="'+(v>=0?'cg':'cr')+'">'+SG.brl(v)+'</span>':SG.brl(v))+'</td><td class="num">'+(cor?'<span class="'+corMg(T.rec?v/T.rec:null)+'">'+pc(v)+'</span>':pc(Math.abs(v)))+'</td><td class="num">'+pp(v)+'</td></tr>'; };
   var tabD='<table class="dre"><thead><tr><th>Linha</th><th class="num">Total ('+T.potes+' potes)</th><th class="num">% da receita</th><th class="num">Por pote</th></tr></thead><tbody>'
     + D_.map(function(r){
         if(r.tot) return lin(r.n, r.v, 'total'+(r.cor?' fim':''), '', '', r.cor);
+        if(r.l) return lin(r.n, r.v, '', ' style="font-weight:500"');
         var ab=!!G[r.g];
         return lin('<span class="ar" style="margin:0 6px 0 0">'+(ab?'▾':'▸')+'</span>'+r.n, r.v, 'grp clk', '', ' onclick="SIMG[\''+r.g+'\']=!SIMG[\''+r.g+'\'];render()" title="Clique para abrir ou fechar"')
           + (ab?r.f.map(function(x){ return lin(x[0], x[1], '', ' style="padding-left:28px;font-weight:500;color:var(--txt2)"'); }).join(''):'');
@@ -1076,7 +1078,7 @@ VIEWS.simulador=function(){
   var avisos=[]; S.L.forEach(function(r){ r.avisos.forEach(function(a){ if(avisos.indexOf(a)<0) avisos.push(a); }); });
   h+='<div class="split" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)"><div class="card tsec" style="min-height:0"><div class="thead-row"><div class="ttit">Produtos simulados</div><div class="dir">'+(SIM.linhas.length?'<button class="btn sm" onclick="simLimpa()" title="Tira todas as linhas de uma vez">Limpar</button>':'')+'<button class="btn sm" onclick="simCarregaMes()" title="Usa os potes vendidos no mês, com o preço médio praticado">Carregar vendas de '+SG.nomeMes(SG.mesAtual())+'</button>'+btNovo('Adicionar produto','abrirSimLinha(null)')+'</div></div><div class="twrap">'+tabL+'</div>'
     + (avisos.length?'<div class="av2" style="margin-top:8px">'+avisos.map(esc).join(' · ')+'</div>':'')+'</div>'
-    + '<div class="card tsec" style="min-height:0"><div class="thead-row"><div class="ttit">DRE do mês simulado</div><div class="dir"><button class="btn sm" onclick="var a=!(SIMG.ded&&SIMG.vbz&&SIMG.obz);SIMG.ded=SIMG.vbz=SIMG.obz=a;render()">'+((G.ded&&G.vbz&&G.obz)?'Recolher':'Abrir tudo')+'</button></div></div><div class="twrap">'+tabD+'</div>'
+    + '<div class="card tsec" style="min-height:0"><div class="thead-row"><div class="ttit">DRE do mês simulado</div><div class="dir"><button class="btn sm" onclick="var a=!(SIMG.ded&&SIMG.cmv);SIMG.ded=SIMG.cmv=a;render()">'+((G.ded&&G.cmv)?'Recolher':'Abrir tudo')+'</button></div></div><div class="twrap">'+tabD+'</div>'
     + '</div></div>';
   $('view').innerHTML=h;
 };
