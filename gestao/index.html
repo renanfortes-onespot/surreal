@@ -10,15 +10,15 @@
 <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script>window.SG_BUILD='20261201093032';</script>
-<script src="../shared/versao.js?v=20261201093032"></script>
-<script src="../shared/config.js?v=20261201093032"></script>
-<script src="../shared/seed.js?v=20261201093032"></script>
-<script src="../shared/biblioteca.js?v=20261201093032"></script>
-<script src="../shared/core.js?v=20261201093032"></script>
+<script>window.SG_BUILD='20261201125238';</script>
+<script src="../shared/versao.js?v=20261201125238"></script>
+<script src="../shared/config.js?v=20261201125238"></script>
+<script src="../shared/seed.js?v=20261201125238"></script>
+<script src="../shared/biblioteca.js?v=20261201125238"></script>
+<script src="../shared/core.js?v=20261201125238"></script>
 <script src="../assets/excel-export.js"></script>
 <script src="../assets/pdf-export.js"></script>
-<script src="../shared/remote.js?v=20261201093032"></script>
+<script src="../shared/remote.js?v=20261201125238"></script>
 <style>
 /* ============================================================
    SURREAL — Painel de gestão (PC). OneSpot · 16/10/2026
@@ -428,6 +428,16 @@ table.dre.dmes tbody td.sep-l{border-left:1px solid var(--card-brd);}
 table.dre.dmes thead th.sep-l,table.dre.dmes tr.total.fim td.sep-l,table.dre.dmes tbody tr.total:last-child td.sep-l{border-left:0;}
 /* gráficos: só o título (sem subtítulo; legenda só com 2 ou mais séries) */
 .gcard .gsub{display:none;} .gcard .gleg:not(:has(> :nth-child(2))){display:none;}
+/* ficha da receita: linhas compactas (a tabela não estica para encher a tela), campos e caixas alinhados ao centro */
+.rf-tab table.dre{height:auto !important;font-size:12px;}
+.rf-tab table.dre tbody td{padding:0 8px !important;height:32px;vertical-align:middle;line-height:1.25;white-space:nowrap;}
+.rf-tab table.dre tbody td.conta{overflow:hidden;text-overflow:ellipsis;} .rf-tab table.dre tbody td.conta .bs{margin-left:6px;}
+.rf-tab table.dre thead th{padding:8px 8px !important;vertical-align:bottom;line-height:1.2;}
+.rf-tab table.dre thead th small,.rf-tab table.dre thead th .fx{display:block;font-weight:500;letter-spacing:0;text-transform:none;color:var(--txt3);font-size:9px;margin-top:2px;}
+.rf-tab .inp.sm{height:24px;padding:0 6px;font-size:11.5px;width:64px !important;margin-left:auto;display:block;}
+.rf-tab table.dre input[type=checkbox]{width:14px;height:14px;margin:0;vertical-align:middle;accent-color:var(--acc);}
+.rf-tab table.dre td .x,.rf-tab table.dre td button{height:22px;line-height:1;}
+.rf-tab table.dre tr.total td,.rf-tab table.dre tr.stat td{padding-top:7px !important;padding-bottom:7px !important;}
 /* ajustes finais: rótulo do card pode quebrar em 2 linhas; itens do menu numa linha só; última linha de total com fundo */
 .kpi .kl{white-space:normal;overflow:visible;line-height:1.25;}
 .s-item{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
