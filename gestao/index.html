@@ -10,15 +10,15 @@
 <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script>window.SG_BUILD='20261201090821';</script>
-<script src="../shared/versao.js?v=20261201090821"></script>
-<script src="../shared/config.js?v=20261201090821"></script>
-<script src="../shared/seed.js?v=20261201090821"></script>
-<script src="../shared/biblioteca.js?v=20261201090821"></script>
-<script src="../shared/core.js?v=20261201090821"></script>
+<script>window.SG_BUILD='20261201091135';</script>
+<script src="../shared/versao.js?v=20261201091135"></script>
+<script src="../shared/config.js?v=20261201091135"></script>
+<script src="../shared/seed.js?v=20261201091135"></script>
+<script src="../shared/biblioteca.js?v=20261201091135"></script>
+<script src="../shared/core.js?v=20261201091135"></script>
 <script src="../assets/excel-export.js"></script>
 <script src="../assets/pdf-export.js"></script>
-<script src="../shared/remote.js?v=20261201090821"></script>
+<script src="../shared/remote.js?v=20261201091135"></script>
 <style>
 /* ============================================================
    SURREAL — Painel de gestão (PC). OneSpot · 16/10/2026
@@ -374,7 +374,7 @@ body.claro .app{border:0;box-shadow:none;}
 .mk div{background:var(--card);border:1px solid var(--card-brd);}
 /* 4b. fileiras de cards: colunas iguais e explícitas; nunca passam da largura */
 .kpis{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-flow:row;}
-.kpis.k6{grid-template-columns:repeat(6,minmax(0,1fr));flex:0 0 auto;} .kpis.k7{grid-template-columns:repeat(7,minmax(0,1fr));flex:0 0 auto;min-height:0;} .kpis.k7 .kpi{padding:14px 16px 12px;} .kpis.k7 .kpi .kv{font-size:26px;}
+.kpis.k6{grid-template-columns:repeat(6,minmax(0,1fr));flex:0 0 auto;} .kpis.k8{grid-template-columns:repeat(8,minmax(0,1fr));} .kpis.k7{grid-template-columns:repeat(7,minmax(0,1fr));flex:0 0 auto;min-height:0;} .kpis.k7 .kpi{padding:14px 16px 12px;} .kpis.k7 .kpi .kv{font-size:26px;}
 .kpis.hdk,.kpis.k6{flex:0 0 auto;min-height:0;} .kpis.hdk .kpi{min-height:80px;padding:10px 16px 8px;} .kpis.hdk .kpi .kv{font-size:22px;} .kpis.hdk .kpi .kv b{font-size:inherit;font-weight:inherit;display:inline;margin:0;}
 .kpi .ks{font-size:11px;font-weight:500;color:var(--txt3);}
 /* 5. gráficos e tabelas de análise: em card (mesmo fundo e filete dos cards de número) */
@@ -410,6 +410,8 @@ table.dre.dmes td.sel{background:var(--hover);}
 .kpis,.kpis.hdk,.kpis.k6,.kpis.k7{min-height:0;flex:0 0 auto;}
 .kpis .kpi,.kpis.hdk .kpi,.kpis.k6 .kpi,.kpis.k7 .kpi{min-height:116px;padding:14px 18px 12px;}
 .kpis .kpi .kv,.kpis.hdk .kpi .kv,.kpis.k6 .kpi .kv,.kpis.k7 .kpi .kv{font-size:26px;}
+/* fileiras de 7 e 8 cards: mesmo formato, número um ponto menor para caber */
+.kpis.k7 .kpi .kv,.kpis.k8 .kpi .kv{font-size:22px;} .kpis.k7 .kpi,.kpis.k8 .kpi{padding:14px 14px 12px;}
 /* ajustes finais: rótulo do card pode quebrar em 2 linhas; itens do menu numa linha só; última linha de total com fundo */
 .kpi .kl{white-space:normal;overflow:visible;line-height:1.25;}
 .s-item{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
@@ -438,6 +440,7 @@ body.mrec .s-user{justify-content:center;padding:0;} body.mrec .s-user>div:not(.
   table.dre td{padding:7px 12px;} table.dre thead th{padding:7px 12px;}
   .s-item{padding:5px 12px;} .s-sec{padding:10px 12px 4px;}
   .kpis .kpi,.kpis.hdk .kpi,.kpis.k6 .kpi,.kpis.k7 .kpi{min-height:84px;padding:10px 14px 8px;} .kpis .kpi .kv,.kpis.hdk .kpi .kv,.kpis.k6 .kpi .kv,.kpis.k7 .kpi .kv{font-size:20px;}
+  .split .card.tsec .thead-row .tsub{display:none;} .split .card.tsec .thead-row{margin-bottom:6px;} .split table.dre td{padding-top:4px;padding-bottom:4px;} .split table.dre thead th{padding-top:5px;padding-bottom:5px;}
   .gr2,.split,.pilha,.gcard,.gcv{min-height:0 !important;} .gr2{flex:1 1 0;} .nota{margin-top:6px;font-size:9.5px;line-height:1.35;}
 }
 /* telas estreitas: tabelas dentro de colunas nunca criam rolagem lateral */
@@ -447,7 +450,7 @@ body.mrec .s-user{justify-content:center;padding:0;} body.mrec .s-user>div:not(.
   .twrap{overflow-x:hidden;}
   .split table.dre td{padding:6px 5px;font-size:10.5px;} .split table.dre thead th{padding:6px 5px;font-size:9px;}
   #tSim td.conta{max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} #tSim td.conta .cl{display:inline;}
-  .kpis.k7 .kpi{padding:10px 10px 8px;} .kpis.k7 .kpi .kv{font-size:19px;} .kpis.k7 .kpi .kl{font-size:11.5px;}
+  .kpis.k7 .kpi,.kpis.k8 .kpi{padding:10px 10px 8px;} .kpis.k7 .kpi .kv,.kpis.k8 .kpi .kv{font-size:17px;} .kpis.k7 .kpi .kl,.kpis.k8 .kpi .kl{font-size:11px;} .kpis.k8 .kpi .km{font-size:10.5px;}
 }
 /* gráfico ocupa exatamente o espaço do card (não segura a altura da página) */
 .gcv{position:relative;overflow:hidden;} .gcv canvas{position:absolute;inset:0;width:100% !important;height:100% !important;}
@@ -1008,8 +1011,17 @@ VIEWS.simulador=function(){
   sub('Adicione produtos (tamanho, canal, preço e potes por mês) e veja o DRE do mês · na ficha do produto dá para gravar o preço na tabela');
   var S=simCalc(), T=S.T, meta=+D().config.metaLucroMes||0, indFixo=SG.indiretosMes(), obzP=SG.obzPorPacote(); T.lucro=T.mc-indFixo; var mgL=T.rec?T.lucro/T.rec:null, mcU=T.potes?T.mc/T.potes:0;
   var pe = mcU>0 ? Math.ceil(indFixo/mcU) : null, potesMeta = mcU>0 ? Math.ceil((meta+indFixo)/mcU) : null;
-  var h='<div class="hero"><div><div class="hl">Lucro de um mês com estas vendas</div><div class="hv '+(T.lucro>=0?'cg':'cr')+'">'+SG.brl(T.lucro)+'</div><div class="tsub">'+T.potes+' potes · receita '+SG.brl(T.rec)+'</div></div>'
-    + '<div class="hd"><div>Margem líquida<b class="'+corMg(mgL)+'">'+(mgL==null?'—':SG.pct(mgL,1))+'</b></div><div>Margem de contribuição<b>'+(T.rec?SG.pct(T.mc/T.rec,1):'—')+'</b></div><div>Meta de lucro<b class="'+(T.lucro>=meta?'cg':'cr')+'">'+(meta?SG.pct(T.lucro/meta,0):'—')+' de '+SG.brl0(meta)+'</b></div><div>Preço médio do pote<b>'+(T.potes?SG.brl(T.rec/T.potes):'—')+'</b></div></div></div>';
+  /* todos os indicadores numa fileira só, no topo; o DRE simulado fica inteiro à vista */
+  var h='<div class="kpis k8">'
+    + kpi('Lucro do mês', SG.brl(T.lucro), T.potes+' potes · receita '+SG.brl(T.rec))
+    + kpi('Margem líquida', mgL==null?'—':SG.pct(mgL,1), 'meta '+SG.pct(D().config.margemAlvo,0))
+    + kpi('Margem de contribuição', T.rec?SG.pct(T.mc/T.rec,1):'—', SG.brl(T.mc))
+    + kpi('Meta de lucro', meta?SG.pct(T.lucro/meta,0):'—', 'de '+SG.brl0(meta))
+    + kpi('Preço médio do pote', T.potes?SG.brl(T.rec/T.potes):'—', 'por pote vendido')
+    + kpi('Lucro por pote', T.potes?SG.brl(T.lucro/T.potes):'—', 'depois do OBZ')
+    + kpi('Ponto de equilíbrio', indFixo?(pe?pe+' potes':'—'):'—', indFixo?'OBZ '+SG.brl(indFixo)+'/mês':'sem OBZ lançado')
+    + kpi('Potes para a meta', potesMeta?potesMeta:'—', 'por mês')
+    + '</div>';
   // linhas da simulação — só leitura; clicar abre a ficha da linha
   var tabL=tabela('tSim',[
     {t:'Produto',f:function(r){return '<span class="cl">'+esc(SG.produto(r.l.prod).nome)+'</span>';},s:function(r){return SG.produto(r.l.prod).nome;},cls:'conta'},
@@ -1043,8 +1055,7 @@ VIEWS.simulador=function(){
   h+='<div class="split" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)"><div class="card tsec" style="min-height:0"><div class="thead-row"><div class="ttit">Produtos simulados</div><div class="tsub">clique na linha para mudar preço e quantidade</div><div class="dir">'+(SIM.linhas.length?'<button class="btn sm" onclick="simLimpa()" title="Tira todas as linhas de uma vez">Limpar</button>':'')+'<button class="btn sm" onclick="simCarregaMes()" title="Usa os potes vendidos no mês, com o preço médio praticado">Carregar vendas de '+SG.nomeMes(SG.mesAtual())+'</button>'+btNovo('Adicionar produto','abrirSimLinha(null)')+'</div></div><div class="twrap">'+tabL+'</div>'
     + (avisos.length?'<div class="av2" style="margin-top:8px">'+avisos.map(esc).join(' · ')+'</div>':'')+'</div>'
     + '<div class="card tsec" style="min-height:0"><div class="thead-row"><div class="ttit">DRE do mês simulado</div><div class="tsub">um mês vendendo as quantidades da esquerda ·</div><div class="tsub">margem colorida pela meta de '+SG.pct(D().config.margemAlvo,0)+'</div></div><div class="twrap">'+tabD+'</div>'
-    + '<div class="mk" style="margin:12px 0 0;flex:0 0 auto"><div title="OBZ do mês ÷ margem de contribuição por pote"><small>Ponto de equilíbrio</small><b>'+(indFixo?(pe?pe+' potes':'—'):'sem OBZ lançado')+'</b></div><div><small>Potes para a meta</small><b>'+(potesMeta?potesMeta:'—')+'</b></div><div><small>Lucro por pote (depois do OBZ)</small><b class="'+(T.lucro>=0?'cg':'cr')+'">'+pp(T.lucro)+'</b></div></div>'
-    + '<div class="nota">OBZ = orçamento de custos fixos do mês por pacote ('+SG.brl(indFixo)+'/mês, em Parâmetros). Ele não entra no custo do pote: sai do lucro do mês. Ponto de equilíbrio = OBZ ÷ margem de contribuição por pote. Mão de obra entra se vocês lançarem Pró-labore/Ajudante no pacote Pessoal.</div></div></div>';
+    + '</div></div></div>';
   $('view').innerHTML=h;
 };
 function simLimpa(){ if(!confirm('Tirar todos os produtos da simulação?')) return; SIM.linhas=[]; render(); }
