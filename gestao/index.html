@@ -10,15 +10,15 @@
 <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script>window.SG_BUILD='20261201091135';</script>
-<script src="../shared/versao.js?v=20261201091135"></script>
-<script src="../shared/config.js?v=20261201091135"></script>
-<script src="../shared/seed.js?v=20261201091135"></script>
-<script src="../shared/biblioteca.js?v=20261201091135"></script>
-<script src="../shared/core.js?v=20261201091135"></script>
+<script>window.SG_BUILD='20261201091311';</script>
+<script src="../shared/versao.js?v=20261201091311"></script>
+<script src="../shared/config.js?v=20261201091311"></script>
+<script src="../shared/seed.js?v=20261201091311"></script>
+<script src="../shared/biblioteca.js?v=20261201091311"></script>
+<script src="../shared/core.js?v=20261201091311"></script>
 <script src="../assets/excel-export.js"></script>
 <script src="../assets/pdf-export.js"></script>
-<script src="../shared/remote.js?v=20261201091135"></script>
+<script src="../shared/remote.js?v=20261201091311"></script>
 <style>
 /* ============================================================
    SURREAL — Painel de gestão (PC). OneSpot · 16/10/2026
@@ -412,6 +412,12 @@ table.dre.dmes td.sel{background:var(--hover);}
 .kpis .kpi .kv,.kpis.hdk .kpi .kv,.kpis.k6 .kpi .kv,.kpis.k7 .kpi .kv{font-size:26px;}
 /* fileiras de 7 e 8 cards: mesmo formato, número um ponto menor para caber */
 .kpis.k7 .kpi .kv,.kpis.k8 .kpi .kv{font-size:22px;} .kpis.k7 .kpi,.kpis.k8 .kpi{padding:14px 14px 12px;}
+/* barra de controles (padrão): rótulo em cima sem cortar, campos e botões na mesma altura e linha de base, vão de 14 px */
+.tbar{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;flex:0 0 auto;}
+.tbar .fld{margin:0;display:flex;flex-direction:column;gap:6px;width:150px;} .tbar .fld.larga{width:280px;}
+.tbar .fld label{overflow:visible;text-overflow:clip;white-space:nowrap;line-height:1;}
+.tbar .inp,.tbar .rfbt,.tbar .btn{height:36px;box-sizing:border-box;} .tbar .inp{width:100%;padding:0 10px;} .tbar .btn{padding:0 16px;display:inline-flex;align-items:center;}
+.tbar .rfb{width:100%;} .tbar .dims{align-self:center;}
 /* ajustes finais: rótulo do card pode quebrar em 2 linhas; itens do menu numa linha só; última linha de total com fundo */
 .kpi .kl{white-space:normal;overflow:visible;line-height:1.25;}
 .s-item{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
@@ -1092,19 +1098,19 @@ VIEWS.cenarios=function(){
   SIM.tam=prim('tam','P'); SIM.canal=prim('can','direto'); sub('Tamanho e canal pelos filtros do topo (vale o primeiro marcado) · teste um preço único para todos os sabores e/ou uma alta (ou queda) no preço dos insumos · nada é salvo');
   var ctx=Object.assign(ctxCen()||{},{semKit:true}), RP=SG.rateioPote(), alvo=+D().config.margemAlvo, ins=D().insumos.slice().sort(function(a,b){return a.nome.localeCompare(b.nome);});
   var tags=Object.keys(SIM.var).map(function(k){var i=SG.insumo(k);return '<button class="dimb on" title="Remover" onclick="delete SIM.var[\''+k+'\'];render()">'+esc(i?i.nome:k)+' '+(SIM.var[k]>0?'+':'')+SG.pct(SIM.var[k],0)+' ×</button>';}).join(' ');
-  var h='<div style="flex:0 0 auto"><div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap">'
-    + '<div class="fld" style="margin:0"><label>Preço a testar (R$)</label><input class="inp num" value="'+(SIM.precoTodos!=null?nv(SIM.precoTodos):'')+'" placeholder="tabela" style="width:110px" onchange="SIM.precoTodos=numIn(this.value);render()"></div>'
-    + '<div class="fld" style="margin:0"><label>Todos os insumos (%)</label><input class="inp num" value="'+(SIM.varTodos?nv(SIM.varTodos*100,0):'')+'" placeholder="0" style="width:100px" onchange="SIM.varTodos=(numIn(this.value)||0)/100;render()"></div>'
-    + '<div class="fld" style="margin:0"><label>Um insumo</label><select class="inp" id="cIns" style="width:240px">'+ins.map(function(i){return '<option value="'+i.id+'">'+esc(i.nome)+'</option>';}).join('')+'</select></div>'
-    + '<div class="fld" style="margin:0"><label>Variação (%)</label><input class="inp num" id="cVar" style="width:90px" placeholder="ex.: 15"></div>'
-    + '<button class="btn pri" onclick="var v=numIn($(\'cVar\').value);if(v==null)return;SIM.var[$(\'cIns\').value]=v/100;render()">Aplicar</button>'
-    + '<button class="btn" onclick="SIM.var={};SIM.varTodos=0;SIM.precoTodos=null;render()">Limpar</button>'+(tags?'<div class="dims">'+tags+'</div>':'')+'</div></div>';
+  var h='<div class="tbar">'
+    + '<div class="fld"><label>Preço a testar (R$)</label><input class="inp num" value="'+(SIM.precoTodos!=null?nv(SIM.precoTodos):'')+'" placeholder="tabela" onchange="SIM.precoTodos=numIn(this.value);render()"></div>'
+    + '<div class="fld"><label>Todos os insumos (%)</label><input class="inp num" value="'+(SIM.varTodos?nv(SIM.varTodos*100,0):'')+'" placeholder="0" onchange="SIM.varTodos=(numIn(this.value)||0)/100;render()"></div>'
+    + '<div class="fld larga"><label>Um insumo</label>'+pk('cIns', ins.map(function(i){return {v:i.id,n:i.nome,s:(i.tipo==='embalagem'?'Embalagens':i.cat||'Outros')};}), SIM.insSel||null, function(v){ SIM.insSel=v; }, 'Escolher insumo')+'</div>'
+    + '<div class="fld"><label>Variação (%)</label><input class="inp num" id="cVar" placeholder="ex.: 15"></div>'
+    + '<button class="btn pri" onclick="var v=numIn($(\'cVar\').value), i=$(\'cIns\').value;if(v==null||!i)return;SIM.var[i]=v/100;render()">Aplicar</button>'
+    + '<button class="btn" onclick="SIM.var={};SIM.varTodos=0;SIM.precoTodos=null;SIM.insSel=null;render()">Limpar</button>'+(tags?'<div class="dims">'+tags+'</div>':'')+'</div>';
   var ls=D().produtos.filter(function(p){return p.receita&&p.ativo!==false;}).map(function(p){
     var a=SG.precificar(p.id,SIM.tam,SIM.canal,{extra:RP.porPote},{semKit:true}), pr=SIM.precoTodos!=null?SIM.precoTodos:a.tabela, b=SG.precificar(p.id,SIM.tam,SIM.canal,pr!=null?{preco:pr,extra:RP.porPote}:{extra:RP.porPote},ctx);
     return {p:p,a:a,b:b,pr:pr,meta:SG.precificar(p.id,SIM.tam,SIM.canal,{margem:alvo,extra:RP.porPote},ctx).sugerido}; });
   var fm=function(m){ return m==null||!isFinite(m)?'—':'<span class="'+corMg(m)+'">'+SG.pct(m,0)+'</span>'; };
   if(!ORD.tCen) ORD.tCen={i:7,d:1};   /* abre sempre ordenado pela margem simulada (a menor primeiro) */
-  h+='<div class="card tsec"><div class="thead-row"><div class="tsub">'+esc(nTam(SIM.tam))+' · '+esc(nCanal(SIM.canal))+' · <b>margem líquida</b>: custo do pote + fixos e sacos de '+SG.brl(RP.porPote)+'/pote (média '+RP.meses.map(function(m){return SG.nomeMes(m,true);}).join('–')+': fixos '+SG.brl0(RP.fixos)+' + sacos '+SG.brl0(RP.sacos)+' por mês ÷ '+SG.num(RP.potes,0)+' potes/mês) · verde = atinge a meta de '+SG.pct(alvo,0)+' · âmbar = lucra abaixo da meta · vermelho = prejuízo</div></div><div class="twrap">'+tabela('tCen',[
+  h+='<div class="card tsec lista"><div class="thead-row"><div class="tsub">'+esc(nTam(SIM.tam))+' · '+esc(nCanal(SIM.canal))+' · <b>margem líquida</b>: custo do pote + fixos e sacos de '+SG.brl(RP.porPote)+'/pote (média '+RP.meses.map(function(m){return SG.nomeMes(m,true);}).join('–')+': fixos '+SG.brl0(RP.fixos)+' + sacos '+SG.brl0(RP.sacos)+' por mês ÷ '+SG.num(RP.potes,0)+' potes/mês) · verde = atinge a meta de '+SG.pct(alvo,0)+' · âmbar = lucra abaixo da meta · vermelho = prejuízo</div></div><div class="twrap">'+tabela('tCen',[
     {t:'Sabor',f:function(l){return esc(l.p.nome);},s:function(l){return l.p.nome;},cls:'conta'},
     {t:'Custo total hoje',f:function(l){return SG.brl(l.a.ct);},v:function(l){return l.a.ct;},cls:'num'},
     {t:'Preço tabela',f:function(l){return l.a.tabela!=null?SG.brl(l.a.tabela):'—';},v:function(l){return l.a.tabela||0;},cls:'num'},
