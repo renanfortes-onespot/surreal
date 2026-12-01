@@ -10,15 +10,15 @@
 <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script>window.SG_BUILD='20261201091900';</script>
-<script src="../shared/versao.js?v=20261201091900"></script>
-<script src="../shared/config.js?v=20261201091900"></script>
-<script src="../shared/seed.js?v=20261201091900"></script>
-<script src="../shared/biblioteca.js?v=20261201091900"></script>
-<script src="../shared/core.js?v=20261201091900"></script>
+<script>window.SG_BUILD='20261201092058';</script>
+<script src="../shared/versao.js?v=20261201092058"></script>
+<script src="../shared/config.js?v=20261201092058"></script>
+<script src="../shared/seed.js?v=20261201092058"></script>
+<script src="../shared/biblioteca.js?v=20261201092058"></script>
+<script src="../shared/core.js?v=20261201092058"></script>
 <script src="../assets/excel-export.js"></script>
 <script src="../assets/pdf-export.js"></script>
-<script src="../shared/remote.js?v=20261201091900"></script>
+<script src="../shared/remote.js?v=20261201092058"></script>
 <style>
 /* ============================================================
    SURREAL — Painel de gestão (PC). OneSpot · 16/10/2026
@@ -420,6 +420,9 @@ table.dre.dmes td.sel{background:var(--hover);}
 .tbar .rfb{width:100%;} .tbar .dims{align-self:center;}
 /* cabeçalho de card: título à esquerda, botões à direita, uma linha só e mesma altura em cards vizinhos */
 .split .card.tsec .thead-row{flex-wrap:nowrap;height:30px;align-items:center;margin-bottom:10px;overflow:hidden;} .split .card.tsec .thead-row .btn{height:26px;padding-top:0;padding-bottom:0;display:inline-flex;align-items:center;} .split .card.tsec .thead-row .dir{flex-wrap:nowrap;}
+/* DRE gerencial: fileira de cards um pouco mais alta; Top 15 preenche o card dele certinho */
+.kpis.k7 .kpi{min-height:132px;}
+#tTop{height:100%;} #tTop td,#tTop th{padding-top:0;padding-bottom:0;}
 /* ajustes finais: rótulo do card pode quebrar em 2 linhas; itens do menu numa linha só; última linha de total com fundo */
 .kpi .kl{white-space:normal;overflow:visible;line-height:1.25;}
 .s-item{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
@@ -947,11 +950,14 @@ function top10Gastos(ms){
   var G=SG.gastosDRE(ms), top=G.itens.slice(0,15), ts=top.reduce(function(t,x){return t+x.valor;},0);
   if(!top.length) return '<div class="nota">Sem gastos neste período.</div>';
   if(!ORD.tTop) ORD.tTop={i:2,d:-1};
+  /* cor pelo peso do gasto sobre as vendas do período: até 2% verde · até 5% âmbar · acima vermelho */
+  var rec=SG.dre(ms).bruta||0, pv=function(x){ return rec?x.valor/rec:null; };
+  var cv=function(x){ var p=pv(x); return p==null?'':p<=0.02?'cg':p<=0.05?'amb':'cr'; }, tv=function(x){ var p=pv(x); return p==null?'sem vendas no período':SG.pct(p,1)+' das vendas'; };
   return tabela('tTop',[
     {t:'Gasto',f:function(x){return esc(x.nome);},s:function(x){return x.nome;},cls:'conta'},
     {t:'Tipo',f:function(x){return '<span class="cl">'+esc(x.tipo)+'</span>';},s:function(x){return x.tipo;}},
-    {t:'Valor',f:function(x){return SG.brl(x.valor);},v:function(x){return x.valor;},cls:'num'},
-    {t:'% do total',f:function(x){return SG.pct(x.pct,1);},v:function(x){return x.pct;},cls:'num'}
+    {t:'Valor',f:function(x){return '<span class="'+cv(x)+'" title="'+tv(x)+'">'+SG.brl(x.valor)+'</span>';},v:function(x){return x.valor;},cls:'num'},
+    {t:'% do total',f:function(x){return '<span class="'+cv(x)+'" title="'+tv(x)+'">'+SG.pct(x.pct,1)+'</span>';},v:function(x){return x.pct;},cls:'num'}
   ], top, ['Top '+top.length, '', SG.brl(ts), SG.pct(G.total?ts/G.total:0,1)]);
 }
 function obzTab(A, n){
