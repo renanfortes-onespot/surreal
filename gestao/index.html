@@ -10,15 +10,15 @@
 <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script>window.SG_BUILD='20261201092423';</script>
-<script src="../shared/versao.js?v=20261201092423"></script>
-<script src="../shared/config.js?v=20261201092423"></script>
-<script src="../shared/seed.js?v=20261201092423"></script>
-<script src="../shared/biblioteca.js?v=20261201092423"></script>
-<script src="../shared/core.js?v=20261201092423"></script>
+<script>window.SG_BUILD='20261201093032';</script>
+<script src="../shared/versao.js?v=20261201093032"></script>
+<script src="../shared/config.js?v=20261201093032"></script>
+<script src="../shared/seed.js?v=20261201093032"></script>
+<script src="../shared/biblioteca.js?v=20261201093032"></script>
+<script src="../shared/core.js?v=20261201093032"></script>
 <script src="../assets/excel-export.js"></script>
 <script src="../assets/pdf-export.js"></script>
-<script src="../shared/remote.js?v=20261201092423"></script>
+<script src="../shared/remote.js?v=20261201093032"></script>
 <style>
 /* ============================================================
    SURREAL — Painel de gestão (PC). OneSpot · 16/10/2026
@@ -426,6 +426,8 @@ table.dre.dmes td.sel{background:var(--hover);}
 /* separador do ano no DRE mês a mês: filete fino nas linhas do corpo; some onde há fundo (cabeçalho, lucro líquido) */
 table.dre.dmes tbody td.sep-l{border-left:1px solid var(--card-brd);}
 table.dre.dmes thead th.sep-l,table.dre.dmes tr.total.fim td.sep-l,table.dre.dmes tbody tr.total:last-child td.sep-l{border-left:0;}
+/* gráficos: só o título (sem subtítulo; legenda só com 2 ou mais séries) */
+.gcard .gsub{display:none;} .gcard .gleg:not(:has(> :nth-child(2))){display:none;}
 /* ajustes finais: rótulo do card pode quebrar em 2 linhas; itens do menu numa linha só; última linha de total com fundo */
 .kpi .kl{white-space:normal;overflow:visible;line-height:1.25;}
 .s-item{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
@@ -578,11 +580,18 @@ function render(){
   padronizaHero();
 }
 /* LAYOUT-NOVO: o hero fica só com o número grande; os indicadores de apoio viram uma fileira de cards iguais */
+/* LAYOUT-NOVO: sem número solto no topo. O destaque (hero) vira o PRIMEIRO card da fileira:
+   se a visão já tem fileira de cards logo abaixo, ele entra nela; senão os indicadores de apoio (.hd) formam a fileira com ele. */
 function padronizaHero(){
-  var hd=document.querySelector('#view .hero .hd'); if(!hd) return;
-  var itens=[].slice.call(hd.children).map(function(d){ var b=d.querySelector('b'); var val=b?b.outerHTML:''; var lbl=d.childNodes[0]&&d.childNodes[0].nodeType===3?d.childNodes[0].textContent.trim():d.textContent.trim(); return '<div class="kpi"><div class="kl">'+esc(lbl)+'</div><div class="kv">'+val+'</div></div>'; });
-  var row=document.createElement('div'); row.className='kpis hdk'; row.style.gridTemplateColumns='repeat('+itens.length+',minmax(0,1fr))'; row.innerHTML=itens.join('');
-  var hero=hd.closest('.hero'); hd.remove(); hero.classList.remove('col'); hero.insertAdjacentElement('afterend',row);
+  var hero=document.querySelector('#view .hero'); if(!hero) return;
+  var hl=hero.querySelector('.hl'), hv=hero.querySelector('.hv'), ts=hero.querySelector(':scope > div > .tsub');
+  var lbl=hl?hl.textContent.split(' · ')[0]:'', card='<div class="kpi"><div class="kl">'+esc(lbl)+'</div><div class="kv">'+(hv?hv.innerHTML:'')+'</div><div class="km">'+(ts?ts.innerHTML:'')+'</div></div>';
+  var hd=hero.querySelector('.hd'), itens=[card];
+  if(hd) [].slice.call(hd.children).forEach(function(d){ var bb=d.querySelector('b'); var l=d.childNodes[0]&&d.childNodes[0].nodeType===3?d.childNodes[0].textContent.trim():d.textContent.trim(); itens.push('<div class="kpi"><div class="kl">'+esc(l)+'</div><div class="kv">'+(bb?bb.innerHTML:'')+'</div></div>'); });
+  var prox=hero.nextElementSibling;
+  if(!hd && prox && prox.classList.contains('kpis')){ prox.insertAdjacentHTML('afterbegin',card); var n=prox.children.length; prox.style.gridTemplateColumns='repeat('+n+',minmax(0,1fr))'; hero.remove(); return; }
+  var row=document.createElement('div'); row.className='kpis'; row.style.gridTemplateColumns='repeat('+itens.length+',minmax(0,1fr))'; row.innerHTML=itens.join('');
+  hero.replaceWith(row);
 }
 function sub(t){ $('tsub').textContent=t||''; }
 /* PENDÊNCIAS — cadastros incompletos que fazem o número sair errado em silêncio; cada uma com o link para corrigir */
