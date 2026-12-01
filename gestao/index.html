@@ -10,15 +10,15 @@
 <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script>window.SG_BUILD='20261201081953';</script>
-<script src="../shared/versao.js?v=20261201081953"></script>
-<script src="../shared/config.js?v=20261201081953"></script>
-<script src="../shared/seed.js?v=20261201081953"></script>
-<script src="../shared/biblioteca.js?v=20261201081953"></script>
-<script src="../shared/core.js?v=20261201081953"></script>
+<script>window.SG_BUILD='20261201090821';</script>
+<script src="../shared/versao.js?v=20261201090821"></script>
+<script src="../shared/config.js?v=20261201090821"></script>
+<script src="../shared/seed.js?v=20261201090821"></script>
+<script src="../shared/biblioteca.js?v=20261201090821"></script>
+<script src="../shared/core.js?v=20261201090821"></script>
 <script src="../assets/excel-export.js"></script>
 <script src="../assets/pdf-export.js"></script>
-<script src="../shared/remote.js?v=20261201081953"></script>
+<script src="../shared/remote.js?v=20261201090821"></script>
 <style>
 /* ============================================================
    SURREAL — Painel de gestão (PC). OneSpot · 16/10/2026
@@ -406,6 +406,10 @@ table.dre.dmes td.sel{background:var(--hover);}
 .m-card{background:var(--pop);border:1px solid var(--card-brd);box-shadow:0 10px 28px rgba(0,0,0,.35);}
 /* janela do produto: cada canal em um bloco, com respiro e filete */
 .sec2.pcan{margin-top:22px;padding-top:16px;border-top:1px solid var(--card-brd);font-size:11px;color:var(--txt);} .sec2.pcan:first-child{margin-top:0;padding-top:4px;border-top:0;} .pg{gap:7px 8px;}
+/* UM formato de card em todo o painel: mesma altura, mesmo respiro, mesmo tamanho de número */
+.kpis,.kpis.hdk,.kpis.k6,.kpis.k7{min-height:0;flex:0 0 auto;}
+.kpis .kpi,.kpis.hdk .kpi,.kpis.k6 .kpi,.kpis.k7 .kpi{min-height:116px;padding:14px 18px 12px;}
+.kpis .kpi .kv,.kpis.hdk .kpi .kv,.kpis.k6 .kpi .kv,.kpis.k7 .kpi .kv{font-size:26px;}
 /* ajustes finais: rótulo do card pode quebrar em 2 linhas; itens do menu numa linha só; última linha de total com fundo */
 .kpi .kl{white-space:normal;overflow:visible;line-height:1.25;}
 .s-item{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
@@ -433,7 +437,7 @@ body.mrec .s-user{justify-content:center;padding:0;} body.mrec .s-user>div:not(.
   .kpis.hdk .kpi{min-height:58px;padding:8px 14px 6px;} .kpis.hdk .kpi .kv{font-size:18px;}
   table.dre td{padding:7px 12px;} table.dre thead th{padding:7px 12px;}
   .s-item{padding:5px 12px;} .s-sec{padding:10px 12px 4px;}
-  .kpis{min-height:0;} .kpis:not(.hdk):not(.k6) .kpi{min-height:84px;}
+  .kpis .kpi,.kpis.hdk .kpi,.kpis.k6 .kpi,.kpis.k7 .kpi{min-height:84px;padding:10px 14px 8px;} .kpis .kpi .kv,.kpis.hdk .kpi .kv,.kpis.k6 .kpi .kv,.kpis.k7 .kpi .kv{font-size:20px;}
   .gr2,.split,.pilha,.gcard,.gcv{min-height:0 !important;} .gr2{flex:1 1 0;} .nota{margin-top:6px;font-size:9.5px;line-height:1.35;}
 }
 /* telas estreitas: tabelas dentro de colunas nunca criam rolagem lateral */
@@ -547,6 +551,8 @@ function side(){
 function religaPdf(){ var w=window._pdfWrap, sl=$('pdf-slot'); if(w&&sl&&w.parentNode!==sl) sl.appendChild(w); }
 function vai(v){ V.view=v; try{localStorage.setItem('sg_view',v);}catch(e){} render(); $('view').scrollTop=0; }
 var graficos=[];
+/* padrão de período do painel: Ago/2026 (mês com inicial maiúscula / ano com 4 dígitos), em todo lugar */
+(function(){ SG.nomeMes=function(ym){ var m=SG.MES3[+String(ym).slice(5,7)-1]||''; return m.charAt(0).toUpperCase()+m.slice(1)+'/'+String(ym).slice(0,4); }; })();
 function render(){
   graficos.forEach(function(g){g.destroy();}); graficos=[];
   side(); religaPdf(); $('tit').textContent=TIT[V.view]||''; pendPill();
@@ -588,7 +594,7 @@ function filtros(){}   /* os filtros moram na barra do topo (barraFiltros), por 
 var F={tipS:new Set(), catS:new Set(), per:new Set([SG.mesAtual()]), can:new Set(), sab:new Set(), tam:new Set(), cli:new Set(), sit:new Set(), tip:new Set(), catI:new Set(), catD:new Set(), tipR:new Set(), tipC:new Set(), tipI:new Set()};
 var SIT_L={pago:'Pago', receber:'A receber', entregue:'Entregue', entregar:'A entregar'};
 var FDEF={
-  per:{n:'Período', ic:'cal', itens:function(){ return SG.mesesComDados().slice().reverse(); }, lbl:function(m){ return SG.nomeMes(m)+' '+m.slice(0,4); }},
+  per:{n:'Período', ic:'cal', itens:function(){ return SG.mesesComDados().slice().reverse(); }, lbl:function(m){ return SG.nomeMes(m,true); }},
   can:{n:'Canal', ic:'vendas', itens:function(){ return D().canais.map(function(c){return c.id;}); }, lbl:function(id){ return nCanal(id); }},
   sab:{n:'Sabor', ic:'prod', itens:function(){ return D().produtos.slice().sort(function(a,b){return a.nome.localeCompare(b.nome);}).map(function(p){return p.id;}); }, lbl:function(id){ var p=SG.produto(id); return p?p.nome:id; }},
   tam:{n:'Tamanho', ic:'tam', itens:function(){ return D().tamanhos.map(function(t){return t.id;}); }, lbl:function(id){ return nTam(id); }},
@@ -604,7 +610,7 @@ var FDEF={
   tipI:{n:'Tipo', ic:'insumo', itens:function(){ return ['ingrediente','embalagem']; }, lbl:function(k){ return k==='embalagem'?'Embalagem':'Ingrediente'; }},
 };
 var FVIS={
-  resumo:['per','can','sab','tam','cli'], vendasA:['per','can','sab','tam','cli'], dre:['per'], caixa:['per'], simulador:[], cenarios:['tam','can'],
+  resumo:['per','can','sab','tam','cli'], vendasA:['per','can','sab','tam','cli'], dreG:['per'], dre:['per'], caixa:['per'], simulador:[], cenarios:['tam','can'],
   lancamentos:['per','tip','can','cli','sit'], pedidos:['per','can','cli','sab','tam','sit'], producao:['per','sab'], compras:['per','tipI','catI'], despesas:['per','catD'], saidas:['per','tipS','catS'],
   estoque:['sab','tam','tipI','catI'], fichas:[], ordens:[], insumos:[], produtos:['can','sab'], clientes:['tipC'], parametros:[]
 };
@@ -645,7 +651,7 @@ function prim(k,padrao){ return F[k].size?FDEF[k].itens().filter(function(x){ret
 function perMeses(){ return F.per.size?Array.from(F.per).sort():SG.mesesComDados(); }
 function ymOk(d){ return F.per.size===0||F.per.has((d||'').slice(0,7)); }
 function ymV(){ var m=perMeses(); return m.length?m[m.length-1]:SG.mesAtual(); }
-function perTxt(){ var m=perMeses(); if(!F.per.size) return 'todo o período'; if(m.length===1) return SG.nomeMes(m[0])+' de '+m[0].slice(0,4); return m.length+' meses ('+SG.nomeMes(m[0],true)+' a '+SG.nomeMes(m[m.length-1],true)+')'; }
+function perTxt(){ var m=perMeses(); if(!F.per.size) return 'todo o período'; if(m.length===1) return SG.nomeMes(m[0],true); return m.length+' meses ('+SG.nomeMes(m[0],true)+' a '+SG.nomeMes(m[m.length-1],true)+')'; }
 /* vendas com os filtros de canal, cliente e situação; itens com sabor e tamanho */
 function vOk(v){ return fOk('can',v.canal) && fOk('cli',v.cliente||'__ifood') && (F.sit.size===0||(F.sit.has('pago')&&v.pago)||(F.sit.has('receber')&&!v.pago)||(F.sit.has('entregue')&&v.entregue)||(F.sit.has('entregar')&&!v.entregue)); }
 function itOk(it){ return (F.sab.size===0||F.sab.has(it.produto)) && (F.tam.size===0||F.tam.has(it.tam)); }
@@ -738,12 +744,12 @@ VIEWS.resumo=function(){
   var top=Object.values(r.porProduto).filter(function(p){return p.qtd;}).sort(function(a,b){return b.qtd-a.qtd;});
   var cli=Object.keys(r.porCliente).map(function(k){return {n:k,v:r.porCliente[k]};}).sort(function(a,b){return b.v-a.v;});
   var h='<div class="hero"><div><div class="hl">Faturamento · '+perTxt()+'</div><div class="hv">'+SG.brl(r.faturamento)+'</div><div class="tsub">'+dl(r.faturamento,ant&&ant.faturamento)+'</div></div>'
-    + '<div class="hd"><div>Lucro estimado<b class="'+(r.lucro>=0?'cg':'cr')+'">'+SG.brl(r.lucro)+'</b></div><div>Margem<b class="'+corMg(r.margem)+'">'+SG.pct(r.margem,0)+'</b></div><div>Meta de lucro<b class="'+(r.lucro>=metaP?'cg':'cr')+'">'+SG.pct(metaP?r.lucro/metaP:0,0)+' de '+SG.brl0(metaP)+'</b></div><div>Saldo de caixa<b class="'+(cx.saldo>=0?'cg':'cr')+'">'+SG.brl(cx.saldo)+'</b></div></div></div>';
+    + '</div>';
   h+='<div class="kpis">'
-    + kpi('Potes vendidos', r.potes, dl(r.potes,ant&&ant.potes))
+    + kpi('Lucro estimado', SG.brl(r.lucro), 'margem <span class="'+corMg(r.margem)+'">'+SG.pct(r.margem,0)+'</span> · meta <span class="'+(r.lucro>=metaP?'cg':'cr')+'">'+SG.pct(metaP?r.lucro/metaP:0,0)+'</span> de '+SG.brl0(metaP))
+    + kpi('Potes vendidos', r.potes, dl(r.potes,ant&&ant.potes)+(top.length?' · mais vendido: '+esc(top[0].nome):''))
     + kpi('Ticket médio', SG.brl(r.ticket), r.pedidos+' pedidos · '+(r.aReceber?'<b class="amb">'+SG.brl(r.aReceber)+'</b> a receber':'nada a receber'))
-    + kpi('Sabor mais vendido', top.length?esc(top[0].nome):'—', top.length?top[0].qtd+' potes · '+SG.pct(r.potes?top[0].qtd/r.potes:0,0)+' dos potes':'sem vendas', true)
-    + kpi('Melhor cliente', cli.length?esc(cli[0].n):'—', cli.length?SG.brl(cli[0].v)+' · '+cli.length+' clientes compraram':'sem vendas', true)
+    + kpi('Saldo de caixa', SG.brl(cx.saldo), cli.length?'melhor cliente: '+esc(cli[0].n)+' · '+SG.brl(cli[0].v):'sem vendas no período')
     + '</div>';
   var lmg=V.rluc==='mg', alvo=+D().config.margemAlvo||0;
   h+='<div class="gr2">'+gcard('gMes',(lmg?'Margem líquida':'Lucro')+' · Mensal', ym.slice(0,4)+' · '+(lmg?'lucro ÷ faturamento':'faturamento − custo dos potes − taxas')+' · metas em Parâmetros → Preço e metas', legQ(lmg?'Margem do mês':'Lucro do mês')+legL(lmg?'Meta de margem · '+SG.pct(alvo,0):'Meta de lucro · '+SG.brl0(meta)+'/mês'),
@@ -778,7 +784,7 @@ function resumoF(meses){
 var DIMS={sabor:['Sabor',function(x){return SG.nomeItem(x.it);}], cliente:['Cliente',function(x){return SG.nomeCliente(x.v);}], canal:['Canal',function(x){return nCanal(x.v.canal);}], tamanho:['Tamanho',function(x){return x.it.tam?nTam(x.it.tam):'Sem tamanho (repasse)';}]};
 VIEWS.vendasA=function(){
   var ym=ymV(), ms=perMeses(), ytd=anoMeses(ym).filter(function(m){return m<=ym;}), dim=DIMS[V.dim];
-  sub('Vendas por '+dim[0].toLowerCase()+' · '+perTxt()+' e acumulado do ano (YTD = janeiro a '+SG.nomeMes(ym)+' de '+ym.slice(0,4)+')');
+  sub('Vendas por '+dim[0].toLowerCase()+' · '+perTxt()+' e acumulado do ano (YTD = Jan a '+SG.nomeMes(ym)+')');
   var A={}, tm={rec:0,potes:0,lucro:0}, ty={rec:0,potes:0,lucro:0};
   function soma(ls, k, t){ ls.forEach(function(x){ var n=dim[1](x), o=A[n]=A[n]||{n:n,m:{rec:0,potes:0,lucro:0},y:{rec:0,potes:0,lucro:0}}; o[k].rec+=x.rec; o[k].potes+=x.potes; o[k].lucro+=x.lucro; t.rec+=x.rec; t.potes+=x.potes; t.lucro+=x.lucro; }); }
   soma(linhasVenda(ms),'m',tm); soma(linhasVenda(ytd),'y',ty);
@@ -836,7 +842,7 @@ function dreDetPC(l, pk){
   ], rows, ['Total', '', '', SG.brl(tot)], abre);
   abrirModal((pk?'Despesas · '+pk:SG.DRE_LINHA[l])+' · '+perTxt(), '<div class="tsub" style="margin-bottom:10px;flex:0 0 auto">'+rows.length+' lançamentos · total '+SG.brl(tot)+' · clique para abrir</div><div class="twrap">'+(rows.length?tab:'<div class="nota">Nada neste período.</div>')+'</div>', '<button class="btn pri" onclick="fecharModal()">Fechar</button>', true);
 }
-function rotPer(){ return F.per.size===1?SG.nomeMes(ymV()):'Período'; }
+function rotPer(){ return F.per.size===1?SG.nomeMes(ymV(),true):'Período'; }
 
 /* DRE — linhas (mesma estrutura nas duas visões). objs = DREs usados para descobrir os pacotes e contas financeiras */
 function dreLinhas(objs){
@@ -963,7 +969,7 @@ VIEWS.caixa=function(){
   var acum=0; anoMeses(ym).forEach(function(m){ if(m<=ym) acum+=caixaMeses([m]).saldo; });
   var h='<div class="hero"><div><div class="hl">Saldo de caixa · '+perTxt()+'</div><div class="hv '+(A.saldo>=0?'cg':'cr')+'">'+SG.brl(A.saldo)+'</div><div class="tsub">entrou '+SG.brl(A.ent)+' · saiu '+SG.brl(A.sai)+'</div></div>'
     + '<div class="hd"><div>Entradas<b>'+SG.brl(A.ent)+'</b></div><div>Saídas<b>'+SG.brl(A.sai)+'</b></div><div>A receber<b class="'+(A.receber?'amb':'')+'">'+SG.brl(A.receber)+'</b></div><div>Saldo em conta hoje<b class="'+(SG.saldoConta()>=0?'cg':'cr')+'" title="Tudo o que entrou − tudo o que saiu, desde o começo (inclui retiradas e aportes)">'+SG.brl(SG.saldoConta())+'</b></div></div></div>';
-  h+='<div class="split"><div class="card tsec"><div class="thead-row"><div class="ttit">Fluxo de caixa</div><div class="tsub">YTD = janeiro a '+SG.nomeMes(ym)+' de '+ano+' · % sobre as entradas</div></div><div class="twrap">'+tabelaPY(L,A,Y,rotPer())+'</div>'
+  h+='<div class="split"><div class="card tsec"><div class="thead-row"><div class="ttit">Fluxo de caixa</div><div class="tsub">YTD = Jan a '+SG.nomeMes(ym)+' · % sobre as entradas</div></div><div class="twrap">'+tabelaPY(L,A,Y,rotPer())+'</div>'
     + '<div class="nota">No caixa a compra de insumo sai no dia da compra, mesmo que ainda não tenha sido usada — por isso o caixa e o DRE do mesmo mês são diferentes. Retirada e aporte dos sócios mexem no caixa, mas não no DRE.</div></div>';
   h+='<div class="pilha">'+gcard('gCx','Saldo de caixa · Mensal', ano+' · entradas − compras − despesas', legQ('Saldo do mês'))+gcard('gCat','Para onde foi o dinheiro', perTxt(), legQ('R$'))+'</div></div>';
   $('view').innerHTML=h;
