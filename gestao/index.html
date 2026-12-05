@@ -10,15 +10,15 @@
 <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script>window.SG_BUILD='20261204231855';</script>
-<script src="../shared/versao.js?v=20261204231855"></script>
-<script src="../shared/config.js?v=20261204231855"></script>
-<script src="../shared/seed.js?v=20261204231855"></script>
-<script src="../shared/biblioteca.js?v=20261204231855"></script>
-<script src="../shared/core.js?v=20261204231855"></script>
+<script>window.SG_BUILD='20261204232108';</script>
+<script src="../shared/versao.js?v=20261204232108"></script>
+<script src="../shared/config.js?v=20261204232108"></script>
+<script src="../shared/seed.js?v=20261204232108"></script>
+<script src="../shared/biblioteca.js?v=20261204232108"></script>
+<script src="../shared/core.js?v=20261204232108"></script>
 <script src="../assets/excel-export.js"></script>
 <script src="../assets/pdf-export.js"></script>
-<script src="../shared/remote.js?v=20261204231855"></script>
+<script src="../shared/remote.js?v=20261204232108"></script>
 <style>
 /* ============================================================
    SURREAL — Painel de gestão (PC). OneSpot · 16/10/2026
@@ -448,6 +448,14 @@ table.dre.dmes thead th.sep-l,table.dre.dmes tr.total.fim td.sep-l,table.dre.dme
 .kpi .kl{white-space:normal;overflow:visible;line-height:1.25;}
 .s-item{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 table.dre tbody tr.total:last-child td{background:var(--cabec) !important;}
+/* grupos do menu */
+button.s-sec{display:flex;align-items:center;justify-content:space-between;width:100%;flex:0 0 auto;background:transparent;border:0;font-family:inherit;text-align:left;cursor:pointer;} button.s-sec:hover{color:var(--txt);} button.s-sec svg{width:13px;height:13px;transition:transform .15s;} button.s-sec.fe svg{transform:rotate(-90deg);} button.s-sec.fe.tem{color:var(--acc2);}
+.s-grp{flex:0 0 auto;} .s-grp .s-item{width:100%;box-sizing:border-box;} .s-grp.fe{display:none;} body.mrec .s-grp.fe{display:block;} body.mrec button.s-sec{pointer-events:none;} body.mrec button.s-sec svg{display:none;}
+/* toggles e botões pequenos: sempre a mesma altura; no mesmo grupo (até 4), a mesma largura */
+.dims .dimb,.btn.sm{height:26px !important;min-height:0;box-sizing:border-box;padding:0 11px !important;font-size:11px !important;font-weight:600 !important;line-height:1 !important;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;}
+.dims:not(:has(> :nth-child(5))){display:inline-grid;grid-auto-flow:column;grid-auto-columns:1fr;}
+@media(max-width:1500px){.dims .dimb,.btn.sm{padding:0 8px !important;font-size:10.5px !important;} #tOrc th:first-child{width:19%;} #tOrc td.conta{font-size:10.5px;}}
+@media(max-width:860px){.side{width:auto !important;flex:0 0 auto !important;} .s-logo{display:none !important;} .kpis{grid-template-columns:repeat(2,minmax(0,1fr)) !important;} button.s-sec{display:none;} .s-grp,.s-grp.fe{display:contents;} .s-grp .s-item{width:auto;}}
 /* menu recolhível: coluna só de ícones (guia, seção 3) */
 .side{transition:width .18s ease,flex-basis .18s ease;}
 .s-logo{display:flex;align-items:center;gap:8px;} .s-logo img.sb{display:none !important;}
@@ -570,14 +578,18 @@ try{ var _v=localStorage.getItem('sg_view'); if(_v&&TIT[_v]) V.view=_v; }catch(e
 try{ var _h=location.hash.slice(1); if(_h&&TIT[_h]){ V.view=_h; history.replaceState(null,'',location.pathname); } }catch(e){}
 function recolheMenu(){ var on=document.body.classList.toggle('mrec'); try{ localStorage.setItem('sg_menu_rec', on?'1':'0'); }catch(e){} setTimeout(function(){ window.dispatchEvent(new Event('resize')); },220); }
 try{ if(localStorage.getItem('sg_menu_rec')==='1') document.body.classList.add('mrec'); }catch(e){}
+/* grupos do menu: clique no título abre/recolhe (fica salvo neste aparelho); Cadastros e Atalhos começam recolhidos */
+var MFE={'Cadastros':1,'Atalhos':1}; try{ MFE=JSON.parse(localStorage.getItem('sg_menu_grp'))||MFE; }catch(e){}
+function abreGrupo(g){ if(MFE[g]) delete MFE[g]; else MFE[g]=1; try{ localStorage.setItem('sg_menu_grp',JSON.stringify(MFE)); }catch(e){} side(); religaPdf(); }
+function secMenu(g, itens, on){ return '<button type="button" class="s-sec'+(MFE[g]?' fe':'')+(on?' tem':'')+'" aria-expanded="'+!MFE[g]+'" onclick="abreGrupo(\''+g+'\')"><span>'+g+'</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><div class="s-grp'+(MFE[g]?' fe':'')+'">'+itens+'</div>'; }
 function side(){
   var baixo=SG.estoqueBaixo().length, abertos=D().vendas.filter(function(v){return !v.pago||!v.entregue;}).length, u=eu();
   var ini=(u.nome||'?').split(' ').map(function(x){return x[0];}).slice(0,2).join('').toUpperCase();
   $('side').innerHTML='<div class="s-logo"><img class="esc lg" src="../img/logo-branco.png" alt="Surreal"><img class="cla lg" src="../img/logo-navy.png" alt="Surreal"><img class="esc sb" src="../img/simbolo-branco.png" alt="Surreal"><img class="cla sb" src="../img/simbolo-navy.png" alt="Surreal"><button class="s-rec" onclick="recolheMenu()" title="Recolher / expandir o menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg></button></div>'
-    + MENU.map(function(s){ return '<div class="s-sec">'+s[0]+'</div>'+s[1].map(function(m){
+    + MENU.map(function(s){ return secMenu(s[0], s[1].map(function(m){
       var n = m[0]==='pedidos'&&abertos?'<span class="n al" title="pedidos em aberto">'+abertos+'</span>':m[0]==='estoque'&&baixo?'<span class="n al" title="insumos abaixo do mínimo">'+baixo+'</span>':'';
-      return '<button class="s-item'+(V.view===m[0]?' on':'')+'" title="'+esc(m[1])+'" onclick="vai(\''+m[0]+'\')">'+ic(m[2])+'<span class="lb">'+m[1]+'</span>'+n+'</button>'; }).join(''); }).join('')
-    + '<div class="s-sec">Atalhos</div><div id="pdf-slot"></div><button class="s-item" title="Baixar app no celular" onclick="baixarApp()">'+ic('baixar')+'<span class="lb">Baixar app no celular</span></button><a class="s-item" title="Abrir app do celular" href="../">'+ic('celular')+'<span class="lb">Abrir app do celular</span></a>'
+      return '<button class="s-item'+(V.view===m[0]?' on':'')+'" title="'+esc(m[1])+'" onclick="vai(\''+m[0]+'\')">'+ic(m[2])+'<span class="lb">'+m[1]+'</span>'+n+'</button>'; }).join(''), s[1].some(function(m){return m[0]===V.view;})); }).join('')
+    + secMenu('Atalhos','<div id="pdf-slot"></div><button class="s-item" title="Baixar app no celular" onclick="baixarApp()">'+ic('baixar')+'<span class="lb">Baixar app no celular</span></button><a class="s-item" title="Abrir app do celular" href="../">'+ic('celular')+'<span class="lb">Abrir app do celular</span></a>')
     + '<div class="s-pe"><div class="s-user"><div class="av">'+esc(ini)+'</div><div style="min-width:0"><b>'+esc(u.nome)+'</b>'
     + (SGR.ativo?'<i><span class="sdot '+(SGR.estado==='sync'?'s':SGR.estado==='off'?'off':'')+'" id="sdot"></span>'+(SGR.estado==='off'?'sem conexão':'sincronizado')+'</i>'
         :'<i><select onchange="try{localStorage.setItem(\'sg_usuario\',this.value)}catch(e){};render()">'+D().config.usuarios.map(function(x){return '<option value="'+x.id+'"'+(x.id===u.id?' selected':'')+'>'+esc(x.nome)+'</option>';}).join('')+'</select></i>')
@@ -761,7 +773,7 @@ function barrasH(id, o){
     options:{indexAxis:'y', responsive:true, maintainAspectRatio:false, animation:false, layout:{padding:{right:74}},
       plugins:{legend:{display:false}, tooltip:Object.assign({callbacks:{label:function(x){ return (o.fmt||fmtR)(x.parsed.x); }}}, t.tooltip),
         datalabels:{anchor:'end', align:'right', color:t.dl, font:{family:'Montserrat',size:Math.min(t.fs,12),weight:'700'}, formatter:o.fmt||fmtR, clamp:true}},
-      scales:{x:{display:false, beginAtZero:true, grid:{display:false}}, y:{ticks:Object.assign({}, t.tick, {font:{family:'Montserrat',size:11,weight:'600'}, callback:function(v){ var s=this.getLabelForValue(v); return s.length>30?s.slice(0,29)+'…':s; }}), grid:{display:false}, border:{display:false}}}}});
+      scales:{x:{display:false, beginAtZero:true, grid:{display:false}}, y:{ticks:Object.assign({}, t.tick, {font:{family:'Montserrat',size:11,weight:'600'}, callback:function(v){ var s=this.getLabelForValue(v); return (window.innerWidth<1500&&s.length>26)?s.slice(0,25)+'…':s.length>30?s.slice(0,29)+'…':s; }}), grid:{display:false}, border:{display:false}}}}});
 }
 function anoMeses(ym){ var y=ym.slice(0,4), l=[]; for(var i=1;i<=12;i++) l.push(y+'-'+String(i).padStart(2,'0')); return l; }
 function gcard(id, tit, subt, leg, dir){ return '<div class="card gcard"><div style="display:flex;align-items:flex-start;gap:8px"><div class="gtit" style="flex:1">'+tit+'</div>'+(dir||'')+'</div><div class="gsub">'+(subt||'')+'</div>'+(leg?'<div class="gleg">'+leg+'</div>':'')+'<div class="gcv"><canvas id="'+id+'"></canvas></div></div>'; }
@@ -801,7 +813,7 @@ VIEWS.resumo=function(){
   var lmg=V.rluc==='mg', alvo=+D().config.margemAlvo||0;
   h+='<div class="gr2">'+gcard('gMes', nomeL+(lmg?' %':'')+' · Mensal', '', filt?'':legQ(nomeL)+legL(lmg?'Meta de margem · '+SG.pct(alvo,0):'Meta de lucro'),
         '<div class="dims">'+[['rs','R$'],['mg','% receita']].map(function(m){return '<button class="dimb'+((m[0]==='mg')===lmg?' on':'')+'" onclick="V.rluc=\''+m[0]+'\';render()">'+m[1]+'</button>';}).join('')+'</div>')
-    + gcard('gTop', (rmed()==='rs'?'Faturamento':'Potes vendidos')+' por '+RDIM[V.rdim||'sabor'][0], perTxt(), legQ(rmed()==='rs'?'R$ faturado':'Potes vendidos'),
+    + gcard('gTop', (rmed()==='rs'?'Receita':'Potes')+' por '+RDIM[V.rdim||'sabor'][0], perTxt(), legQ(rmed()==='rs'?'R$ faturado':'Potes vendidos'),
         '<div class="dims" style="margin-right:6px">'+[['rs','R$'],['qtd','Potes']].map(function(m){return '<button class="dimb'+(m[0]===rmed()?' on':'')+'" onclick="V.rmed=\''+m[0]+'\';render()" title="'+(m[0]==='rs'?'Valor faturado':'Quantidade de potes')+'">'+m[1]+'</button>';}).join('')+'</div>'
         + '<div class="dims">'+Object.keys(RDIM).map(function(k){return '<button class="dimb'+(k===(V.rdim||'sabor')?' on':'')+'" onclick="V.rdim=\''+k+'\';render()">'+RDIM[k][1]+'</button>';}).join('')+'</div>')+'</div>';
   $('view').innerHTML=h;
@@ -1012,9 +1024,9 @@ VIEWS.orc=function(){
       + M.map(function(o,i){ return '<td class="'+c(i)+'">'+(o?fm(l,l.f(o)):dash)+'</td>'; }).join('')+'<td class="num sep-l"><b>'+fm(l,y)+'</b></td><td class="num">'+(Y&&Y.rec?SG.pct((l.cor?y:Math.abs(y))/Y.rec,1):'—')+'</td></tr>'; }).join('');
   var ry=R.reduce(function(t,o){ return t+(o?o.res:0); },0), rr=R.reduce(function(t,o){ return t+(o?o.rec:0); },0);
   body+='<tr><td class="conta">Lucro líquido realizado</td>'+R.map(function(o,i){ var v=o&&dreTemDado(o)?o.res:null, mt=M[i]?M[i].res:0; return '<td class="'+c(i)+'">'+(v==null?dash:'<span class="'+(v>=mt?'cg':'cr')+'">'+r0(v)+'</span>')+'</td>'; }).join('')+'<td class="num sep-l"><b>'+(rr?r0(ry):dash)+'</b></td><td class="num">'+(rr?SG.pct(ry/rr,1):'—')+'</td></tr>';
-  var rep=V.orcM&&V.orcM.slice(0,4)===ano&&V.orcM.slice(5)!=='12'?'<button class="btn sm" onclick="orcRep()">Repetir '+SG.nomeMes(V.orcM).slice(0,3)+' até Dez</button>':'';
-  var mais=ts.length<tds.length||V.orcT?'<button class="btn sm" onclick="V.orcT=!V.orcT;render()">'+(V.orcT?'Menos tamanhos':'Mais tamanhos')+'</button>':'';
-  h+='<div class="card tsec lista" style="flex:1 1 auto;min-height:0"><div class="thead-row"><div class="ttit">Orçamento · '+ano+'</div><div class="dir">'+rep+mais+'<div class="dims">'+[a0,a0+1].map(function(y){ return '<button class="dimb'+(String(y)===ano?' on':'')+'" onclick="V.orcA='+y+';render()">'+y+'</button>'; }).join('')+'</div></div></div>'
+  var rep=V.orcM&&V.orcM.slice(0,4)===ano&&V.orcM.slice(5)!=='12'?'<button class="dimb" onclick="orcRep()">Repetir '+SG.nomeMes(V.orcM).slice(0,3)+' até Dez</button>':'';
+  var mais=ts.length<tds.length||V.orcT?'<button class="dimb'+(V.orcT?' on':'')+'" onclick="V.orcT=!V.orcT;render()">Todos os potes</button>':'';
+  h+='<div class="card tsec lista" style="flex:1 1 auto;min-height:0"><div class="thead-row"><div class="ttit">Orçamento · '+ano+'</div><div class="dir"><div class="dims">'+rep+mais+[a0,a0+1].map(function(y){ return '<button class="dimb'+(String(y)===ano?' on':'')+'" onclick="V.orcA='+y+';render()">'+y+'</button>'; }).join('')+'</div></div></div>'
     + '<div class="twrap"><table class="dre dmes" id="tOrc"><thead><tr><th>Linha</th>'+an.map(function(m,i){ return '<th class="'+c(i)+'">'+SG.MES3[i]+'</th>'; }).join('')+'<th class="num sep-l">'+ano+'</th><th class="num">%</th></tr></thead><tbody>'+tam+body+'</tbody></table></div></div>';
   $('view').innerHTML=h;
 };
