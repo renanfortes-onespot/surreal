@@ -10,15 +10,15 @@
 <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script>window.SG_BUILD='20261204232234';</script>
-<script src="../shared/versao.js?v=20261204232234"></script>
-<script src="../shared/config.js?v=20261204232234"></script>
-<script src="../shared/seed.js?v=20261204232234"></script>
-<script src="../shared/biblioteca.js?v=20261204232234"></script>
-<script src="../shared/core.js?v=20261204232234"></script>
+<script>window.SG_BUILD='20261204232812';</script>
+<script src="../shared/versao.js?v=20261204232812"></script>
+<script src="../shared/config.js?v=20261204232812"></script>
+<script src="../shared/seed.js?v=20261204232812"></script>
+<script src="../shared/biblioteca.js?v=20261204232812"></script>
+<script src="../shared/core.js?v=20261204232812"></script>
 <script src="../assets/excel-export.js"></script>
 <script src="../assets/pdf-export.js"></script>
-<script src="../shared/remote.js?v=20261204232234"></script>
+<script src="../shared/remote.js?v=20261204232812"></script>
 <style>
 /* ============================================================
    SURREAL — Painel de gestão (PC). OneSpot · 16/10/2026
@@ -453,9 +453,10 @@ button.s-sec{display:flex;align-items:center;justify-content:space-between;width
 .s-grp{flex:0 0 auto;} .s-grp .s-item{width:100%;box-sizing:border-box;} .s-grp.fe{display:none;} body.mrec .s-grp.fe{display:block;} body.mrec button.s-sec{pointer-events:none;} body.mrec button.s-sec svg{display:none;}
 /* toggles e botões pequenos: sempre a mesma altura; no mesmo grupo (até 4), a mesma largura */
 .dims .dimb,.btn.sm{height:26px !important;min-height:0;box-sizing:border-box;padding:0 11px !important;font-size:11px !important;font-weight:600 !important;line-height:1 !important;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;}
+.dims.d8{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));} .dims.d8 .dimb{padding:0 2px !important;}
 .dims:not(:has(> :nth-child(5))){display:inline-grid;grid-auto-flow:column;grid-auto-columns:1fr;}
 @media(max-width:1500px){.dims .dimb,.btn.sm{padding:0 8px !important;font-size:10.5px !important;} #tOrc th:first-child{width:19%;} #tOrc td.conta{font-size:10.5px;}}
-@media(max-width:860px){.side{width:auto !important;flex:0 0 auto !important;} .s-logo{display:none !important;} .kpis{grid-template-columns:repeat(2,minmax(0,1fr)) !important;} button.s-sec{display:none;} .s-grp,.s-grp.fe{display:contents;} .s-grp .s-item{width:auto;}}
+@media(max-width:860px){.side{width:auto !important;flex:0 0 auto !important;} .s-logo{display:none !important;} .kpis{grid-template-columns:repeat(2,minmax(0,1fr)) !important;} button.s-sec{display:none;} .dims.d8{grid-template-columns:repeat(4,minmax(0,1fr));} .s-grp,.s-grp.fe{display:contents;} .s-grp .s-item{width:auto;}}
 /* menu recolhível: coluna só de ícones (guia, seção 3) */
 .side{transition:width .18s ease,flex-basis .18s ease;}
 .s-logo{display:flex;align-items:center;gap:8px;} .s-logo img.sb{display:none !important;}
@@ -646,10 +647,12 @@ function filtros(){}   /* os filtros moram na barra do topo (barraFiltros), por 
 
 /* ════════ filtros multisseleção — padrão "casca nova" 6.1 ════════
    Set vazio = Todos. Desmarcar com tudo marcado = "todos menos este". "só" = só esta opção. */
-var F={tipS:new Set(), catS:new Set(), per:new Set([SG.mesAtual()]), can:new Set(), sab:new Set(), tam:new Set(), cli:new Set(), sit:new Set(), tip:new Set(), catI:new Set(), catD:new Set(), tipR:new Set(), tipC:new Set(), tipI:new Set()};
+var F={ano:new Set([SG.mesAtual().slice(0,4)]), tipS:new Set(), catS:new Set(), per:new Set([SG.mesAtual()]), can:new Set(), sab:new Set(), tam:new Set(), cli:new Set(), sit:new Set(), tip:new Set(), catI:new Set(), catD:new Set(), tipR:new Set(), tipC:new Set(), tipI:new Set()};
 var SIT_L={pago:'Pago', receber:'A receber', entregue:'Entregue', entregar:'A entregar'};
 var FDEF={
-  per:{n:'Período', ic:'cal', itens:function(){ return SG.mesesComDados().slice().reverse(); }, lbl:function(m){ return SG.nomeMes(m,true); }},
+  /* Ano: um de cada vez, do primeiro ano com movimento até o ano que vem */
+  ano:{n:'Ano', ic:'cal', itens:function(){ var l=[], a=+SG.mesesComDados()[0].slice(0,4), z=+SG.mesAtual().slice(0,4)+1; for(;z>=a;z--) l.push(String(z)); return l; }, lbl:function(a){ return a; }},
+  per:{n:'Período', ic:'cal', itens:function(){ return mesesAno().slice().reverse(); }, lbl:function(m){ return SG.nomeMes(m,true); }},
   can:{n:'Canal', ic:'vendas', itens:function(){ return D().canais.map(function(c){return c.id;}); }, lbl:function(id){ return nCanal(id); }},
   sab:{n:'Sabor', ic:'prod', itens:function(){ return D().produtos.slice().sort(function(a,b){return a.nome.localeCompare(b.nome);}).map(function(p){return p.id;}); }, lbl:function(id){ var p=SG.produto(id); return p?p.nome:id; }},
   tam:{n:'Tamanho', ic:'tam', itens:function(){ return D().tamanhos.map(function(t){return t.id;}); }, lbl:function(id){ return nTam(id); }},
@@ -665,14 +668,14 @@ var FDEF={
   tipI:{n:'Tipo', ic:'insumo', itens:function(){ return ['ingrediente','embalagem']; }, lbl:function(k){ return k==='embalagem'?'Embalagem':'Ingrediente'; }},
 };
 var FVIS={
-  resumo:['per','can','sab','tam','cli'], vendasA:['per','can','sab','tam','cli'], dreG:['per','sab','tam'], dre:['per','sab','tam'], orc:['per'], caixa:['per'], simulador:[], cenarios:['tam','can'],
-  lancamentos:['per','tip','can','cli','sit'], pedidos:['per','can','cli','sab','tam','sit'], producao:['per','sab'], compras:['per','tipI','catI'], despesas:['per','catD'], saidas:['per','tipS','catS'],
+  resumo:['ano','per','can','sab','tam','cli'], vendasA:['ano','per','can','sab','tam','cli'], dreG:['ano','per','sab','tam'], dre:['ano','per','sab','tam'], orc:['ano','per'], caixa:['ano','per'], simulador:[], cenarios:['tam','can'],
+  lancamentos:['ano','per','tip','can','cli','sit'], pedidos:['ano','per','can','cli','sab','tam','sit'], producao:['ano','per','sab'], compras:['ano','per','tipI','catI'], despesas:['ano','per','catD'], saidas:['ano','per','tipS','catS'],
   estoque:['sab','tam','tipI','catI'], fichas:[], ordens:[], insumos:[], produtos:['can','sab'], clientes:['tipC'], parametros:[]
 };
 function barraFiltros(){
   var vis=FVIS[V.view]||[];
   $('tflt').innerHTML=vis.map(function(k){ var n=F[k].size;
-    return '<div class="ms-wrap'+(n?' ativo':'')+'" id="ms-'+k+'"><button class="ms-btn" onclick="toggleMs(\''+k+'\')">'+ic(FDEF[k].ic)+FDEF[k].n+'<span class="ms-cnt" style="display:'+(n?'inline-block':'none')+'">'+n+'</span></button>'
+    return '<div class="ms-wrap'+(n?' ativo':'')+'" id="ms-'+k+'"><button class="ms-btn" onclick="toggleMs(\''+k+'\')">'+ic(FDEF[k].ic)+(k==='ano'&&n?prim('ano'):FDEF[k].n)+'<span class="ms-cnt" style="display:'+(n&&k!=='ano'?'inline-block':'none')+'">'+n+'</span></button>'
       + '<div class="ms-panel"><div class="ms-search">'+ic('lupa')+'<input type="text" placeholder="Pesquisar…" oninput="msLista(\''+k+'\')" onclick="event.stopPropagation()"></div><div class="ms-list"></div></div></div>'; }).join('')
     + (vis.some(function(k){return F[k].size;})?'<button class="ms-limpa" onclick="limpaF()" title="Volta todos os filtros para Todos">Limpar</button>':'');
 }
@@ -688,13 +691,13 @@ function toggleMs(k){
   var p=document.querySelector('#ms-'+k+' .ms-panel'); p.classList.toggle('open');
   if(p.classList.contains('open')){ msLista(k); var i=p.querySelector('input[type=text]'); setTimeout(function(){ i.focus(); },50); }
 }
-function msMarca(k,v,on){ var s=F[k];
+function msMarca(k,v,on){ var s=F[k]; if(k==='ano'){ msSo(k,v); return; }
   if(s.size===0){ if(!on) FDEF[k].itens().forEach(function(x){ if(x!==v) s.add(x); }); }
   else { if(on) s.add(v); else s.delete(v); var all=FDEF[k].itens(); if(all.length&&all.every(function(x){return s.has(x);})) s.clear(); }
   aplicaF(k); }
 function msTodos(k){ F[k].clear(); aplicaF(k); }
 function msSo(k,v){ F[k].clear(); F[k].add(v); aplicaF(k); }
-function aplicaF(k){ msLista(k); var w=$('ms-'+k), n=F[k].size, c=w.querySelector('.ms-cnt'); c.textContent=n; c.style.display=n?'inline-block':'none'; w.classList.toggle('ativo',n>0);
+function aplicaF(k){ if(k==='ano'){ F.per.clear(); barraFiltros(); render(); return; } msLista(k); var w=$('ms-'+k), n=F[k].size, c=w.querySelector('.ms-cnt'); c.textContent=n; c.style.display=n?'inline-block':'none'; w.classList.toggle('ativo',n>0);
   var vis=FVIS[V.view]||[], tem=vis.some(function(x){return F[x].size;}), lb=document.querySelector('#tflt .ms-limpa');
   if(tem&&!lb){ var b=document.createElement('button'); b.className='ms-limpa'; b.textContent='Limpar'; b.onclick=limpaF; $('tflt').appendChild(b); } else if(!tem&&lb) lb.remove();
   render.manterF=true; render(); render.manterF=false; }
@@ -703,10 +706,12 @@ document.addEventListener('click',function(e){ if(!e.target.closest('.ms-wrap'))
 function fOk(k,v){ return F[k].size===0||F[k].has(v); }
 function prim(k,padrao){ return F[k].size?FDEF[k].itens().filter(function(x){return F[k].has(x);})[0]||padrao:padrao; }
 /* período: lista de meses escolhidos (vazio = todos os meses com dado) e mês de referência (o mais recente) */
-function perMeses(){ return F.per.size?Array.from(F.per).sort():SG.mesesComDados(); }
-function ymOk(d){ return F.per.size===0||F.per.has((d||'').slice(0,7)); }
+/* meses do ano escolhido: os que têm movimento; ano que ainda não começou mostra os 12 */
+function mesesAno(){ var t=SG.mesesComDados(), a=prim('ano'); if(!a) return t; var l=t.filter(function(m){ return m.slice(0,4)===a; }); return l.length?l:anoMeses(a+'-01'); }
+function perMeses(){ return F.per.size?Array.from(F.per).sort():mesesAno(); }
+function ymOk(d){ return F.per.size?F.per.has((d||'').slice(0,7)):fOk('ano',(d||'').slice(0,4)); }
 function ymV(){ var m=perMeses(); return m.length?m[m.length-1]:SG.mesAtual(); }
-function perTxt(){ var m=perMeses(); if(!F.per.size) return 'todo o período'; if(m.length===1) return SG.nomeMes(m[0],true); return m.length+' meses ('+SG.nomeMes(m[0],true)+' a '+SG.nomeMes(m[m.length-1],true)+')'; }
+function perTxt(){ var m=perMeses(); if(!F.per.size) return prim('ano')||'todo o período'; if(m.length===1) return SG.nomeMes(m[0],true); return m.length+' meses ('+SG.nomeMes(m[0],true)+' a '+SG.nomeMes(m[m.length-1],true)+')'; }
 /* vendas com os filtros de canal, cliente e situação; itens com sabor e tamanho */
 function vOk(v){ return fOk('can',v.canal) && fOk('cli',v.cliente||'__ifood') && (F.sit.size===0||(F.sit.has('pago')&&v.pago)||(F.sit.has('receber')&&!v.pago)||(F.sit.has('entregue')&&v.entregue)||(F.sit.has('entregar')&&!v.entregue)); }
 function itOk(it){ return (F.sab.size===0||F.sab.has(it.produto)) && (F.tam.size===0||F.tam.has(it.tam)); }
@@ -958,7 +963,8 @@ VIEWS.dreG=function(){
   var h='';
   h+=margensDRE(A, dreMeses(anoMeses(ym)));
   var k=DRE_SERIE[V.dreL]?V.dreL:'res', u=V.dreU==='pct'?'pct':'rs', S=DRE_SERIE[k];
-  var dims='<div class="dims">'+Object.keys(DRE_SERIE).map(function(x){ return '<button class="dimb'+(x===k?' on':'')+'" onclick="V.dreL=\''+x+'\';render()">'+DRE_SERIE[x][0]+'</button>'; }).join('')+'</div>';
+  var CURTO={rec:'Receita',liq:'Líquida',cmv:'CMV',bruto:'Bruto',mc:'Margem',desp:'Despesas',oper:'Operação',res:'Lucro'};
+  var dims='<div class="dims d8">'+Object.keys(DRE_SERIE).map(function(x){ return '<button class="dimb'+(x===k?' on':'')+'" onclick="V.dreL=\''+x+'\';render()" title="'+DRE_SERIE[x][0]+'">'+CURTO[x]+'</button>'; }).join('')+'</div>';
   var uni='<div class="dims"><button class="dimb'+(u==='rs'?' on':'')+'" onclick="V.dreU=\'rs\';render()">R$</button><button class="dimb'+(u==='pct'?' on':'')+'" onclick="V.dreU=\'pct\';render()">% receita</button></div>';
   h+='<div class="split" style="grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)"><div class="card gcard comcard" style="min-height:0"><div style="display:flex;align-items:flex-start;gap:8px"><div class="gtit" style="flex:1">'+S[0]+' · Mensal</div>'+uni+'</div>'
     + '<div class="gsub">'+ano+' · competência · escolha a linha do DRE</div><div style="margin:8px 0 2px">'+dims+'</div><!--leg--><div class="gcv"><canvas id="gDreG"></canvas></div></div>'
@@ -1003,7 +1009,7 @@ VIEWS.dre=function(){
 
 /* ORÇAMENTO — meses na lateral: digita os potes nas linhas de cima (Enter e setas andam); o DRE do mês sai calculado (SG.orcMes) */
 VIEWS.orc=function(){
-  var r0=function(v){ return (v<-0.5?'-':'')+SG.brl0(Math.abs(v)); }, at=SG.mesAtual(), a0=+at.slice(0,4), ano=String(V.orcA||a0), an=anoMeses(ano+'-01'), P=D().config.orcPotes||{};
+  var r0=function(v){ return (v<-0.5?'-':'')+SG.brl0(Math.abs(v)); }, at=SG.mesAtual(), ano=ymV().slice(0,4), an=anoMeses(ano+'-01'), P=D().config.orcPotes||{};
   /* linhas: tamanhos já vendidos ou já orçados; os outros aparecem no botão */
   var usa={}; D().vendas.forEach(function(v){ v.itens.forEach(function(i){ if(i.tam) usa[i.tam]=1; }); }); Object.keys(P).forEach(function(m){ Object.keys(P[m]).forEach(function(t){ usa[t]=1; }); });
   var tds=SG.tamanhosAtivos(), ts=V.orcT?tds:tds.filter(function(t){return usa[t.id];}); if(!ts.length) ts=tds;
@@ -1029,7 +1035,7 @@ VIEWS.orc=function(){
   body+='<tr><td class="conta">Lucro líquido realizado</td>'+R.map(function(o,i){ var v=o&&dreTemDado(o)?o.res:null, mt=M[i]?M[i].res:0; return '<td class="'+c(i)+'">'+(v==null?dash:'<span class="'+(v>=mt?'cg':'cr')+'">'+r0(v)+'</span>')+'</td>'; }).join('')+'<td class="num sep-l"><b>'+(rr?r0(ry):dash)+'</b></td><td class="num">'+(rr?SG.pct(ry/rr,1):'—')+'</td></tr>';
   var rep=V.orcM&&V.orcM.slice(0,4)===ano&&V.orcM.slice(5)!=='12'?'<button class="dimb" onclick="orcRep()">Repetir '+SG.nomeMes(V.orcM).slice(0,3)+' até Dez</button>':'';
   var mais=ts.length<tds.length||V.orcT?'<button class="dimb'+(V.orcT?' on':'')+'" onclick="V.orcT=!V.orcT;render()">Todos os potes</button>':'';
-  h+='<div class="card tsec lista" style="flex:1 1 auto;min-height:0"><div class="thead-row"><div class="ttit">Orçamento · '+ano+'</div><div class="dir"><div class="dims">'+rep+mais+[a0,a0+1].map(function(y){ return '<button class="dimb'+(String(y)===ano?' on':'')+'" onclick="V.orcA='+y+';render()">'+y+'</button>'; }).join('')+'</div></div></div>'
+  h+='<div class="card tsec lista" style="flex:1 1 auto;min-height:0"><div class="thead-row"><div class="ttit">Orçamento · '+ano+'</div><div class="dir"><div class="dims">'+rep+mais+'</div></div></div>'
     + '<div class="twrap"><table class="dre dmes" id="tOrc"><thead><tr><th>Linha</th>'+an.map(function(m,i){ return '<th class="'+c(i)+'">'+SG.MES3[i]+'</th>'; }).join('')+'<th class="num sep-l">'+ano+'</th><th class="num">%</th></tr></thead><tbody>'+tam+body+'</tbody></table></div></div>';
   $('view').innerHTML=h;
 };
