@@ -10,15 +10,15 @@
 <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script>window.SG_BUILD='20261204231544';</script>
-<script src="../shared/versao.js?v=20261204231544"></script>
-<script src="../shared/config.js?v=20261204231544"></script>
-<script src="../shared/seed.js?v=20261204231544"></script>
-<script src="../shared/biblioteca.js?v=20261204231544"></script>
-<script src="../shared/core.js?v=20261204231544"></script>
+<script>window.SG_BUILD='20261204231855';</script>
+<script src="../shared/versao.js?v=20261204231855"></script>
+<script src="../shared/config.js?v=20261204231855"></script>
+<script src="../shared/seed.js?v=20261204231855"></script>
+<script src="../shared/biblioteca.js?v=20261204231855"></script>
+<script src="../shared/core.js?v=20261204231855"></script>
 <script src="../assets/excel-export.js"></script>
 <script src="../assets/pdf-export.js"></script>
-<script src="../shared/remote.js?v=20261204231544"></script>
+<script src="../shared/remote.js?v=20261204231855"></script>
 <style>
 /* ============================================================
    SURREAL — Painel de gestão (PC). OneSpot · 16/10/2026
@@ -425,12 +425,10 @@ table.dre.dmes td.sel{background:var(--hover);}
 #tTop{height:100%;} #tTop td{padding-top:0 !important;padding-bottom:0 !important;} #tTop thead th{height:36px;padding-top:0 !important;padding-bottom:0 !important;vertical-align:middle;}
 /* orçamento: células digitáveis */
 .comcard .gleg{margin-top:8px;}
-#tOrc{height:100%;} #tOrc td{padding-top:0 !important;padding-bottom:0 !important;} #tOrc thead th{height:36px;padding-top:0 !important;padding-bottom:0 !important;vertical-align:middle;cursor:default;}
-#tOrc td.dg{padding:0 !important;border-left:1px solid var(--card-brd);border-right:1px solid var(--card-brd);background:rgba(91,155,255,.07);width:13%;position:relative;} #tOrc th.dg{text-align:center;color:var(--acc2);}
-#tOrc td.dg:hover{background:rgba(91,155,255,.14);} #tOrc td.dg:focus-within{background:rgba(91,155,255,.2);box-shadow:inset 0 0 0 2px var(--acc);}
-.oin{position:absolute;inset:0;width:100%;height:100%;box-sizing:border-box;background:transparent;border:0;color:var(--txt);font:700 15px Montserrat,sans-serif;text-align:center;padding:0;cursor:pointer;} .oin:focus{outline:0;cursor:text;} .oin::placeholder{color:var(--txt3);font-weight:500;opacity:.6;}
-#tOrc tr.msel td.conta{color:var(--acc2);} #tOrc tr.total td.dg{text-align:center;background:transparent;border:0;}
-.orcr{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:14px;min-height:0;} .orcr>.card{min-height:0;} .orcr .tsec{flex:0 0 auto;}
+#tOrc{table-layout:fixed;width:100%;} #tOrc th:first-child{width:17%;} #tOrc th:nth-last-child(2){width:7.5%;} #tOrc td.conta{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;}
+#tOrc td.dg{padding:0 !important;height:40px;position:relative;background:rgba(91,155,255,.09) !important;border-left:1px solid var(--card-brd);cursor:text;}
+#tOrc td.dg:hover{background:rgba(91,155,255,.18) !important;} #tOrc td.dg:focus-within{background:rgba(91,155,255,.24) !important;box-shadow:inset 0 0 0 2px var(--acc);}
+.oin{position:absolute;inset:0;width:100%;height:100%;box-sizing:border-box;background:transparent;border:0;color:var(--txt);font:700 15px Montserrat,sans-serif;text-align:right;padding:0 7px;} .oin:focus{outline:0;} .oin::placeholder{color:var(--txt3);font-weight:500;opacity:.55;}
 /* separador do ano no DRE mês a mês: filete fino nas linhas do corpo; some onde há fundo (cabeçalho, lucro líquido) */
 table.dre.dmes tbody td.sep-l{border-left:1px solid var(--card-brd);}
 table.dre.dmes thead th.sep-l,table.dre.dmes tr.total.fim td.sep-l,table.dre.dmes tbody tr.total:last-child td.sep-l{border-left:0;}
@@ -561,9 +559,9 @@ function eu(){ if(SGR.ativo&&SGR.perfil) return SGR.perfil; var id=null; try{id=
 
 /* ════════ navegação ════════ */
 var MENU=[
-  ['Visões',[['resumo','Resumo Gerencial','resumo'],['vendasA','Vendas','vendas'],['dreG','DRE gerencial','fin'],['dre','DRE mês a mês','lista'],['orc','Orçamento','alvo'],['caixa','Caixa','caixa'],['simulador','Simulador de preço (DRE)','sim'],['cenarios','Simular todos os sabores','grade']]],
+  ['Visões',[['resumo','Resumo Gerencial','resumo'],['vendasA','Vendas','vendas'],['dreG','DRE gerencial','fin'],['dre','DRE mês a mês','lista'],['caixa','Caixa','caixa'],['simulador','Simulador de preço (DRE)','sim'],['cenarios','Simular todos os sabores','grade']]],
   ['Operação',[['pedidos','Pedidos','vendas'],['producao','Produção','prod'],['ordens','Ordens de produção','lista'],['saidas','Compras e despesas','compra'],['estoque','Estoque','estoque'],['lancamentos','Lançamentos','lista']]],
-  ['Cadastros',[['fichas','Receitas','ficha'],['produtos','Cardápio e preços','tag'],['insumos','Insumos','insumo'],['clientes','Clientes','clientes'],['parametros','Parâmetros','config']]],
+  ['Cadastros',[['fichas','Receitas','ficha'],['produtos','Cardápio e preços','tag'],['insumos','Insumos','insumo'],['clientes','Clientes','clientes'],['orc','Orçamento','alvo'],['parametros','Parâmetros','config']]],
 ];
 var TIT={}; MENU.forEach(function(s){ s[1].forEach(function(m){ TIT[m[0]]=m[1]; }); });
 var V={view:'resumo', ym:SG.mesAtual(), fPed:'todos', fCan:'', q:{}, dim:'sabor', est:'potes'};
@@ -988,45 +986,40 @@ VIEWS.dre=function(){
   $('view').innerHTML=h;
 };
 
-/* ORÇAMENTO — à esquerda digita os potes de cada mês (Enter desce); o resto sai calculado (SG.orcMes). À direita, orçado × realizado */
-var ORCG={potes:['Potes',function(o){return o.potes;}], bruta:['Receita bruta',function(o){return o.bruta;}], res:['Lucro líquido',function(o){return o.res;}]};
+/* ORÇAMENTO — meses na lateral: digita os potes nas linhas de cima (Enter e setas andam); o DRE do mês sai calculado (SG.orcMes) */
 VIEWS.orc=function(){
-  var r0=function(v){ return v<-0.5?'-'+SG.brl0(-v):SG.brl0(Math.abs(v)); }, at=SG.mesAtual(), a0=+at.slice(0,4), ano=String(V.orcA||a0), an=anoMeses(ano+'-01'), P=D().config.orcPotes||{};
-  /* colunas: tamanhos já vendidos ou já orçados; os outros aparecem no botão */
+  var r0=function(v){ return (v<-0.5?'-':'')+SG.brl0(Math.abs(v)); }, at=SG.mesAtual(), a0=+at.slice(0,4), ano=String(V.orcA||a0), an=anoMeses(ano+'-01'), P=D().config.orcPotes||{};
+  /* linhas: tamanhos já vendidos ou já orçados; os outros aparecem no botão */
   var usa={}; D().vendas.forEach(function(v){ v.itens.forEach(function(i){ if(i.tam) usa[i.tam]=1; }); }); Object.keys(P).forEach(function(m){ Object.keys(P[m]).forEach(function(t){ usa[t]=1; }); });
   var tds=SG.tamanhosAtivos(), ts=V.orcT?tds:tds.filter(function(t){return usa[t.id];}); if(!ts.length) ts=tds;
-  var M=an.map(function(m){return SG.orcMes(m);}), Y=SG.orcSoma(an);
+  var M=an.map(function(m){return SG.orcMes(m);}), Y=SG.orcSoma(an), R=an.map(function(m){ return m>at?null:SG.dre([m]); });
   var ms=F.per.size?perMeses().filter(function(m){return m.slice(0,4)===ano;}):an; if(!ms.length) ms=an;
   var per=ms.length===12?ano:ms.length===1?SG.nomeMes(ms[0]):ms.length+' meses de '+ano, O=SG.orcSoma(ms), A=SG.dre(ms), fut=ms[0]>at;
-  sub('Meta de potes por mês · receita, custos e lucro calculados · '+per);
+  sub('Digite os potes por mês; o resto é calculado · '+per);
   var real=function(v,o,f){ if(fut) return 'ainda não começou'; var t='realizado '+f(v); return o>0?t+' · <span class="'+(v>=o?'cg':'cr')+'">'+SG.pct(v/o,0)+'</span>':t; };
   var h='<div class="kpis" style="grid-template-columns:repeat(4,minmax(0,1fr))">'
     + kpi('Meta de potes', O?O.potes:'—', real(A.potes,O&&O.potes,function(v){return v;}))
     + kpi('Receita bruta orçada', O?SG.brl(O.bruta):'—', real(A.bruta,O&&O.bruta,SG.brl))
     + kpi('Lucro líquido orçado', O?SG.brl(O.res):'—', real(A.res,O&&O.res,SG.brl))
     + kpi('Margem líquida orçada', O&&O.rec?SG.pct(O.res/O.rec,1):'—', (A.rec?'realizado '+SG.pct(A.res/A.rec,1)+' · ':'')+'meta '+SG.pct(D().config.margemAlvo,0))+'</div>';
-  var dash='<span class="muted">—</span>', mg=function(o){ return o&&o.rec?'<span class="'+corMg(o.res/o.rec)+'">'+SG.pct(o.res/o.rec,0)+'</span>':dash; };
-  var lin=an.map(function(m,i){ var o=M[i]; return '<tr class="'+(F.per.has(m)?'msel':'')+'"><td class="conta">'+SG.nomeMes(m).slice(0,3)+'</td>'
-    + ts.map(function(t){ var v=(P[m]||{})[t.id]; return '<td class="dg"><input class="oin" inputmode="numeric" autocomplete="off" placeholder="0" id="o_'+m+'_'+t.id+'" value="'+(v||'')+'" onfocus="this.select()" onkeydown="orcTecla(event,\''+m+'\',\''+t.id+'\')" onchange="orcSet(\''+m+'\',\''+t.id+'\',this.value)"></td>'; }).join('')
-    + '<td class="num"><b>'+(o?o.potes:dash)+'</b></td><td class="num">'+(o?r0(o.bruta):dash)+'</td><td class="num">'+(o?'<span class="'+(o.res>=0?'':'cr')+'">'+r0(o.res)+'</span>':dash)+'</td><td class="num">'+mg(o)+'</td></tr>'; }).join('');
-  var tot='<tr class="total fim"><td class="conta">'+ano+'</td>'+ts.map(function(t){ var s=an.reduce(function(x,m){ return x+(+(P[m]||{})[t.id]||0); },0); return '<td class="dg">'+(s||'—')+'</td>'; }).join('')+'<td class="num">'+(Y?Y.potes:'—')+'</td><td class="num">'+(Y?r0(Y.bruta):'—')+'</td><td class="num">'+(Y?r0(Y.res):'—')+'</td><td class="num">'+mg(Y)+'</td></tr>';
+  var dash='<span class="muted">—</span>', c=function(i){ return 'num'+(F.per.has(an[i])?' sel':''); };
+  var fm=function(l,v){ return v==null||Math.abs(v)<0.5?dash:l.cor?'<span class="'+(v>=0?'cg':'cr')+'">'+r0(v)+'</span>':r0(v); };
+  var tam=ts.map(function(t){ var s=0; return '<tr><td class="conta">Potes '+t.ml+' ml</td>'+an.map(function(m){ var v=(P[m]||{})[t.id]; s+=+v||0;
+      return '<td class="dg"><input class="oin" inputmode="numeric" autocomplete="off" placeholder="0" aria-label="Potes '+t.ml+' ml em '+SG.nomeMes(m)+'" id="o_'+m+'_'+t.id+'" value="'+(v||'')+'" onfocus="this.select()" onkeydown="orcTecla(event)" onchange="orcSet(\''+m+'\',\''+t.id+'\',this.value)"></td>'; }).join('')+'<td class="num sep-l"><b>'+(s||dash)+'</b></td><td class="num"></td></tr>'; }).join('');
+  var L=dreLinhas(M.filter(Boolean).concat(Y?[Y]:[])).filter(function(l){ return !l.info && (!l.de||DREG[l.de]); });
+  var body=L.map(function(l){ var fim=/lucro l[ií]quido/i.test(l.n), y=Y?l.f(Y):null;
+    return '<tr class="'+(l.tot?'total ':'')+(fim?'fim ':'')+(l.grp?'grp clk':'')+'"'+(l.tot?' style="position:static"':'')+(l.grp?' onclick="DREG[\''+l.grp+'\']=!DREG[\''+l.grp+'\'];render()"':'')+'><td class="conta"'+(l.de?' style="padding-left:24px;font-weight:500;color:var(--txt2)"':'')+'>'+(l.grp?'<span class="ar" style="margin:0 6px 0 0">'+(DREG[l.grp]?'▾':'▸')+'</span>':'')+esc(l.n.replace(/ \((pedidos|CMV|OBZ|lucro antes do IR)\)| de venda$/,''))+'</td>'
+      + M.map(function(o,i){ return '<td class="'+c(i)+'">'+(o?fm(l,l.f(o)):dash)+'</td>'; }).join('')+'<td class="num sep-l"><b>'+fm(l,y)+'</b></td><td class="num">'+(Y&&Y.rec?SG.pct((l.cor?y:Math.abs(y))/Y.rec,1):'—')+'</td></tr>'; }).join('');
+  var ry=R.reduce(function(t,o){ return t+(o?o.res:0); },0), rr=R.reduce(function(t,o){ return t+(o?o.rec:0); },0);
+  body+='<tr><td class="conta">Lucro líquido realizado</td>'+R.map(function(o,i){ var v=o&&dreTemDado(o)?o.res:null, mt=M[i]?M[i].res:0; return '<td class="'+c(i)+'">'+(v==null?dash:'<span class="'+(v>=mt?'cg':'cr')+'">'+r0(v)+'</span>')+'</td>'; }).join('')+'<td class="num sep-l"><b>'+(rr?r0(ry):dash)+'</b></td><td class="num">'+(rr?SG.pct(ry/rr,1):'—')+'</td></tr>';
   var rep=V.orcM&&V.orcM.slice(0,4)===ano&&V.orcM.slice(5)!=='12'?'<button class="btn sm" onclick="orcRep()">Repetir '+SG.nomeMes(V.orcM).slice(0,3)+' até Dez</button>':'';
   var mais=ts.length<tds.length||V.orcT?'<button class="btn sm" onclick="V.orcT=!V.orcT;render()">'+(V.orcT?'Menos tamanhos':'Mais tamanhos')+'</button>':'';
-  var g=ORCG[V.orcG]?V.orcG:'res', G=ORCG[g];
-  var dL=[['Receita bruta',function(o){return o.bruta;},1],['(−) Deduções',function(o){return -o.ded;}],['(−) Custo dos produtos e entrega',function(o){return -o.cmv-o.kit;}],['= Margem de contribuição',function(o){return o.mc;},1],['(−) Despesas',function(o){return -o.despT-o.fin-o.ir;}],['= Lucro líquido',function(o){return o.res;},1]];
-  var cel=function(o,f){ return o&&o.rec?'<td class="num">'+r0(f(o))+'</td><td class="num">'+SG.pct(Math.abs(f(o))/o.rec,0)+'</td>':'<td class="num">'+dash+'</td><td class="num">'+dash+'</td>'; };
-  h+='<div class="split" style="grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)"><div class="card tsec comcard" style="min-height:0"><div class="thead-row"><div class="ttit">Meta de potes</div><div class="dir">'+rep+mais+'<div class="dims">'+[a0,a0+1].map(function(y){ return '<button class="dimb'+(String(y)===ano?' on':'')+'" onclick="V.orcA='+y+';render()">'+y+'</button>'; }).join('')+'</div></div></div>'
-    + '<div class="twrap"><table class="dre" id="tOrc"><thead><tr><th>Mês</th>'+ts.map(function(t){ return '<th class="dg">'+t.ml+' ml</th>'; }).join('')+'<th class="num">Potes</th><th class="num">Receita</th><th class="num">Lucro líquido</th><th class="num">Margem</th></tr></thead><tbody>'+lin+tot+'</tbody></table></div></div>'
-    + '<div class="orcr"><div class="card gcard comcard"><div style="display:flex;align-items:flex-start;gap:8px"><div class="gtit" style="flex:1">'+G[0]+' · Mensal</div><div class="dims">'+Object.keys(ORCG).map(function(x){ return '<button class="dimb'+(x===g?' on':'')+'" onclick="V.orcG=\''+x+'\';render()">'+ORCG[x][0]+'</button>'; }).join('')+'</div></div><div class="gleg">'+legQ('Realizado')+legL('Orçado')+'</div><div class="gcv"><canvas id="gOrc"></canvas></div></div>'
-    + '<div class="card tsec comcard"><div class="thead-row"><div class="ttit">DRE · '+per+'</div></div><table class="dre"><thead><tr><th>Linha</th><th class="num">Orçado</th><th class="num">%</th><th class="num">Realizado</th><th class="num">%</th></tr></thead><tbody>'
-    + dL.map(function(l,i){ return '<tr class="'+(i===dL.length-1?'total fim':'')+'"><td class="conta"'+(l[2]?'':' style="font-weight:500;color:var(--txt2)"')+'>'+l[0]+'</td>'+cel(O,l[1])+cel(A,l[1])+'</tr>'; }).join('')+'</tbody></table></div></div></div>';
+  h+='<div class="card tsec lista" style="flex:1 1 auto;min-height:0"><div class="thead-row"><div class="ttit">Orçamento · '+ano+'</div><div class="dir">'+rep+mais+'<div class="dims">'+[a0,a0+1].map(function(y){ return '<button class="dimb'+(String(y)===ano?' on':'')+'" onclick="V.orcA='+y+';render()">'+y+'</button>'; }).join('')+'</div></div></div>'
+    + '<div class="twrap"><table class="dre dmes" id="tOrc"><thead><tr><th>Linha</th>'+an.map(function(m,i){ return '<th class="'+c(i)+'">'+SG.MES3[i]+'</th>'; }).join('')+'<th class="num sep-l">'+ano+'</th><th class="num">%</th></tr></thead><tbody>'+tam+body+'</tbody></table></div></div>';
   $('view').innerHTML=h;
-  var mt=M.map(function(o){ return o?+G[1](o).toFixed(2):null; });
-  barras('gOrc',{labels:an.map(function(m){return SG.MES3[+m.slice(5)-1];}), dados:an.map(function(m){ if(m>at) return null; var o=SG.dre([m]); return dreTemDado(o)?+G[1](o).toFixed(2):null; }), meta:mt, nome:'Realizado', nomeMeta:'Orçado', fmt:g==='potes'?function(v){return Math.round(v);}:null,
-    foco:F.per.size?an.map(function(m,i){return F.per.has(m)?i:-1;}).filter(function(i){return i>=0;}):null, cores:function(v,i,t){ return mt[i]==null?t.neutro:v>=mt[i]?t.verde:t.vermelho; }});
 };
-/* Enter e setas andam entre os meses, como numa planilha */
-function orcTecla(e,m,t){ var d=e.key==='Enter'||e.key==='ArrowDown'?1:e.key==='ArrowUp'?-1:0; if(!d) return; e.preventDefault(); var x=$('o_'+SG.addMes(m,d)+'_'+t); if(x) x.focus(); else e.target.blur(); }
+/* como numa planilha: Enter vai para o próximo mês (no fim da linha, desce); setas andam para os lados e entre os tamanhos */
+function orcTecla(e){ var l=[].slice.call(document.querySelectorAll('.oin')), k=l.indexOf(e.target), d={Enter:1,ArrowRight:1,ArrowLeft:-1,ArrowDown:12,ArrowUp:-12}[e.key]; if(!d) return; e.preventDefault(); if(l[k+d]) l[k+d].focus(); else if(e.key==='Enter') e.target.blur(); }
 function orcSet(m,t,v){ var n=Math.max(0,Math.round(numIn(v)||0)), c=D().config, P=c.orcPotes=c.orcPotes||{}, o=P[m]=P[m]||{}; if(n) o[t]=n; else delete o[t]; if(!Object.keys(o).length) delete P[m]; V.orcM=m;
   /* o cursor já foi para a próxima célula: depois de recalcular, volta para ela */
   setTimeout(function(){ var f=document.activeElement&&document.activeElement.id; SG.salvar(true); render(); var e=f&&$(f); if(e&&e.select){ e.focus(); e.select(); } },0); }
