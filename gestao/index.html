@@ -10,15 +10,15 @@
 <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script>window.SG_BUILD='20261204232108';</script>
-<script src="../shared/versao.js?v=20261204232108"></script>
-<script src="../shared/config.js?v=20261204232108"></script>
-<script src="../shared/seed.js?v=20261204232108"></script>
-<script src="../shared/biblioteca.js?v=20261204232108"></script>
-<script src="../shared/core.js?v=20261204232108"></script>
+<script>window.SG_BUILD='20261204232234';</script>
+<script src="../shared/versao.js?v=20261204232234"></script>
+<script src="../shared/config.js?v=20261204232234"></script>
+<script src="../shared/seed.js?v=20261204232234"></script>
+<script src="../shared/biblioteca.js?v=20261204232234"></script>
+<script src="../shared/core.js?v=20261204232234"></script>
 <script src="../assets/excel-export.js"></script>
 <script src="../assets/pdf-export.js"></script>
-<script src="../shared/remote.js?v=20261204232108"></script>
+<script src="../shared/remote.js?v=20261204232234"></script>
 <style>
 /* ============================================================
    SURREAL — Painel de gestão (PC). OneSpot · 16/10/2026
@@ -140,8 +140,8 @@ table.dre tr.clk{cursor:pointer;} table.dre tr.grp td{font-weight:700;color:var(
 .gsub{font-size:10px;color:var(--txt3);margin:2px 0 6px;}
 .gleg{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:4px;}
 .gleg span{display:flex;align-items:center;gap:5px;font-size:9.5px;font-weight:700;color:var(--txt3);letter-spacing:.5px;}
-.gleg i{width:14px;height:0;border-top:2px dashed currentColor;display:inline-block;}
-.gleg i.sq{width:9px;height:9px;border:0;border-radius:2px;background:currentColor;}
+.gleg i{width:18px;height:7px;display:inline-block;background:radial-gradient(circle 3.5px at 50% 50%,currentColor 96%,transparent) center/7px 7px no-repeat,linear-gradient(currentColor,currentColor) center/100% 2px no-repeat;}
+.gleg i.sq{width:9px;height:9px;border:0;background:currentColor;}
 .gcv{flex:1;min-height:0;position:relative;}
 .split{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:12px;flex:1 1 auto;min-height:0;}
 .pilha{display:flex;flex-direction:column;gap:12px;min-height:0;}
@@ -756,13 +756,16 @@ function barras(id, o){
   var cores=o.dados.map(function(v,i){ return v==null?t.neutro:(o.cores?o.cores(v,i,t):t.neutro); });
   var ds=[{type:'bar', label:o.nome||'', data:o.dados, backgroundColor:cores.map(function(c,i){ return rgba(c, semF?.65:(foco(i)?.85:.3)); }),
     borderColor:cores, borderWidth:1, borderRadius:3, barPercentage:.9, categoryPercentage:.92, order:2}];
-  if(o.meta) ds.push({type:'line', label:o.nomeMeta||'Meta', data:o.meta, borderColor:t.ref, borderWidth:2, borderDash:[5,3], pointRadius:0, tension:0, order:1});
+  if(o.meta) ds.push({type:'line', label:o.nomeMeta||'Meta', data:o.meta, borderColor:t.ref, borderWidth:2, cubicInterpolationMode:'monotone', tension:.4, order:1, clip:false,
+    pointStyle:'circle', pointBackgroundColor:t.ref, pointBorderColor:t.ref, pointBorderWidth:0, pointRadius:o.meta.map(function(v,i){ return !semF&&foco(i)?7:3; }), pointHoverRadius:7});
   var vs=o.dados.concat(o.meta||[]).filter(function(x){return x!=null;}), mx=Math.max.apply(null,vs.concat([0])), mn=Math.min.apply(null,vs.concat([0]));
   grafico(id,{type:'bar', data:{labels:o.labels, datasets:ds}, plugins:[ChartDataLabels],
     options:{responsive:true, maintainAspectRatio:false, animation:false, interaction:{mode:'index', intersect:false}, layout:{padding:{top:26,bottom:mn<0?20:0}},
       plugins:{legend:{display:false}, tooltip:Object.assign({callbacks:{label:function(x){ return x.dataset.label+': '+(o.fmt||fmtR)(x.parsed.y); }}}, t.tooltip),
         datalabels:{display:function(c){ var v=c.dataset.data[c.dataIndex]; return c.datasetIndex===0 && v!=null && v!==0; },
           anchor:function(c){ return c.dataset.data[c.dataIndex]<0?'start':'end'; }, align:function(c){ return c.dataset.data[c.dataIndex]<0?'bottom':'top'; },
+          offset:function(c){ /* o valor da barra sobe acima da bolinha da meta quando os dois se encontram */
+            var i=c.dataIndex, v=c.dataset.data[i], m=o.meta&&o.meta[i], y=c.chart.scales.y; if(m==null||v==null||v<0||!y) return 4; var d=y.getPixelForValue(v)-y.getPixelForValue(m); return d>-10&&d<34?Math.max(4,d+(!semF&&foco(i)?11:7)):4; },
           color:t.dl, backgroundColor:o.meta?(t.L?'#FFFFFF':'#1F222A'):null, padding:{top:1,bottom:1,left:4,right:4}, font:{family:'Montserrat',size:t.fs,weight:'700'}, formatter:o.fmt||fmtR}},
       scales:{x:{ticks:t.tick, grid:{display:false}, border:{display:false}}, y:{display:false, grid:{display:false}, suggestedMin:mn<0?mn*1.2:0, suggestedMax:mx*1.15}}}});
 }
