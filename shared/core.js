@@ -391,11 +391,11 @@
     return o;
   }
 /* para onde foi o dinheiro do DRE: cada gasto pelo nome (insumo, embalagem, conta, taxa, imposto) */
-  function gastosDRE(ym) {
+  function gastosDRE(ym, fil) {
     var g = {}, rg = regime(), mei = rg.tipo === 'mei';
     function add(nome, tipo, v) { if (!(v > 0.004)) return; var o = g[nome] = g[nome] || { nome: nome, tipo: tipo, valor: 0 }; o.valor += v; }
     function addReceita(rid, kg, ctx) { composicao(rid, ctx).forEach(function (c) { add(c.nome, c.item.receita ? 'Sub-receita' : 'Insumo', c.custo * kg); }); }
-    D.vendas.forEach(function (v) { if (!noPer(v.data, ym)) return; var ctx = { ate: v.data }, c = canal(v.canal);
+    vendasFil(fil).forEach(function (v) { if (!noPer(v.data, ym)) return; var ctx = { ate: v.data }, c = canal(v.canal);
       v.itens.forEach(function (it) { if (!it.produto || !it.tam) return; var p = produto(it.produto), t = tamanho(it.tam); if (!p || !t || !p.receita) return;
         var gr = +t.g || 0, pc = p.cobertura ? (+p.pctCob || 0) : 0;
         addReceita(p.receita, gr * (1 - pc) / 1000 * it.qtd, ctx); if (p.cobertura) addReceita(p.cobertura, gr * pc / 1000 * it.qtd, ctx);
@@ -404,10 +404,10 @@
       var rep = v.itens.every(function (i) { return !i.produto && !i.tam; }), liq = totalVenda(v);
       if (!rep && c && +c.taxa) add('Taxa ' + c.nome, 'Taxa', liq * c.taxa);
       SACOS.forEach(function (x) { var q = +v[x.campo] || 0, i = insumo(x.id); if (q) add(i ? i.nome : x.nome, 'Saco de entrega', q * custoInsumo(x.id, ctx).valor); }); });
-    var o = dre(ym);
+    var o = dre(ym, fil);
     if (mei) { add('DAS · INSS do MEI', 'Imposto', o.inss); add('DAS · ICMS/ISS', 'Imposto', o.dasV); }
     if (o.impV) add('Impostos sobre a venda', 'Imposto', o.impV); if (o.ir) add('IR / CSLL', 'Imposto', o.ir);
-    despesasDRE().forEach(function (d) { if (!noPer(d.data, ym) || (mei && d.conta === 'das')) return; add(d.categoria, pacoteDespesa(d), +d.valor || 0); });
+    despesasFil(fil).forEach(function (d) { if (!noPer(d.data, ym) || (mei && d.conta === 'das')) return; add(d.categoria, pacoteDespesa(d), +d.valor || 0); });
     var l = Object.keys(g).map(function (k) { return g[k]; }).sort(function (a, b) { return b.valor - a.valor; }), tot = l.reduce(function (s, x) { return s + x.valor; }, 0);
     l.forEach(function (x) { x.pct = tot ? x.valor / tot : 0; });
     return { itens: l, total: tot };
@@ -416,11 +416,26 @@
   function dasMensal() { var r = regime(); return (+r.inss || 0) + (+r.icms || 0) + (+r.iss || 0); }
   /* meses do período em que a gelateria já existia (do 1º mês com movimento até hoje) — DAS automático só neles */
   function mesesDe(ym) { var at = mesAtual(), ini = mesesComDados()[0] || at; return (!ym ? mesesComDados() : Array.isArray(ym) ? ym : [ym]).filter(function (m) { return m <= at && m >= ini; }); }
-  function dre(ym) {
+  /* DRE por produto: fil(item) escolhe os itens. Desconto e sacos do pedido vão na proporção; despesas, DAS e financeiro
+     do mês são rateados pelos potes (potes do filtro ÷ potes do mês). Sem fil = empresa inteira. */
+  function vendasFil(fil) {
+    if (!fil) return D.vendas;
+    return D.vendas.map(function (v) { var its = v.itens.filter(fil); if (!its.length) return null; if (its.length === v.itens.length) return v;
+      var sm = function (l) { return l.reduce(function (t, i) { return t + i.qtd * i.preco; }, 0); }, x = Object.assign({}, v, { itens: its }), f = sm(its) / (sm(v.itens) || 1), q = potesVenda(x) / (potesVenda(v) || 1);
+      x.desconto = (+v.desconto || 0) * f; SACOS.forEach(function (k) { x[k.campo] = (+v[k.campo] || 0) * q; }); return x; }).filter(Boolean);
+  }
+  function cotaFil(fil) {
+    if (!fil) return function () { return 1; };
+    var t = {}, f = {}; D.vendas.forEach(function (v) { var m = (v.data || '').slice(0, 7); t[m] = (t[m] || 0) + potesVenda(v); });
+    vendasFil(fil).forEach(function (v) { var m = (v.data || '').slice(0, 7); f[m] = (f[m] || 0) + potesVenda(v); });
+    return function (m) { m = (m || '').slice(0, 7); return t[m] ? (f[m] || 0) / t[m] : 0; };
+  }
+  function despesasFil(fil) { if (!fil) return despesasDRE(); var c = cotaFil(fil); return despesasDRE().map(function (d) { return Object.assign({}, d, { valor: (+d.valor || 0) * c(d.data) }); }); }
+  function dre(ym, fil) {
     var rg = regime(), mei = rg.tipo === 'mei', aliqV = mei ? 0 : (+D.config.imposto || 0), aliqIR = rg.tipo === 'presumido' ? (+rg.aliqIR || 0) : 0;
     var o = { bruta: 0, desc: 0, impV: 0, dasV: 0, impOutros: 0, taxa: 0, ins: 0, emb: 0, kit: 0, desp: {}, despT: 0, inss: 0, fin: 0, finD: {}, ir: 0,
               lotes: 0, kg: 0, potes: 0, das: [], despPk: {}, retiradas: 0, regime: rg.tipo, semCusto: 0, repasses: 0 };
-    D.vendas.forEach(function (v) { if (!noPer(v.data, ym)) return;
+    vendasFil(fil).forEach(function (v) { if (!noPer(v.data, ym)) return;
       var bruto = v.itens.reduce(function (s, i) { return s + i.qtd * i.preco; }, 0), liq = totalVenda(v), repasse = v.itens.every(function (i) { return !i.produto && !i.tam; });
       o.bruta += bruto; o.desc += bruto - liq; o.potes += potesVenda(v);
       if (!repasse) { var c = canal(v.canal); o.taxa += liq * (c ? +c.taxa || 0 : 0); o.impV += liq * aliqV; }
@@ -429,45 +444,86 @@
       o.kit += sacosVenda(v, { ate: v.data }); });
     D.producoes.forEach(function (pr) { if (!noPer(pr.data, ym)) return; o.lotes++; o.kg += +pr.kg || 0; });
     var dasLanc = {}, icmsMes = (+rg.icms || 0) + (+rg.iss || 0);
-    despesasDRE().forEach(function (d) { if (!noPer(d.data, ym)) return; var val = +d.valor || 0, pk = pacoteDespesa(d);
+    despesasFil(fil).forEach(function (d) { if (!noPer(d.data, ym)) return; var val = +d.valor || 0, pk = pacoteDespesa(d);
       o.despPk[pk] = (o.despPk[pk] || 0) + val;
       if (d.conta === 'das') { var m = d.data.slice(0, 7); dasLanc[m] = (dasLanc[m] || 0) + val; return; }
       if (pk === 'Impostos') { o.impOutros += val; return; }
       if (pk === 'Financeiro') { o.fin += val; o.finD[d.categoria] = (o.finD[d.categoria] || 0) + val; return; }
       o.desp[pk] = (o.desp[pk] || 0) + val; o.despT += val; });
+    var cota = cotaFil(fil);
     if (mei) mesesDe(ym).forEach(function (m) {
-      var tot = dasLanc[m] != null ? dasLanc[m] : dasMensal(), icms = Math.min(tot, icmsMes), inss = tot - icms;
+      var tot = dasLanc[m] != null ? dasLanc[m] : dasMensal() * cota(m), icms = Math.min(tot, icmsMes * cota(m)), inss = tot - icms;
       o.dasV += icms; o.inss += inss; o.das.push({ ym: m, total: tot, icms: icms, inss: inss, auto: dasLanc[m] == null });
     }); else Object.keys(dasLanc).forEach(function (m) { o.impOutros += dasLanc[m]; });
     if (o.inss) { o.desp['Pessoal'] = (o.desp['Pessoal'] || 0) + o.inss; o.despT += o.inss; }
     socios().forEach(function (s) { if (noPer(s.data, ym) && s.tipo === 'retirada') o.retiradas += +s.valor || 0; });
+    return fechaDRE(o, aliqIR);
+  }
+
+  /* ───────────── ORÇAMENTO DE VENDAS ─────────────
+     Digita-se só a quantidade de potes por tamanho em cada mês (config.orcPotes['AAAA-MM'][tam]); o resto sai daqui, no formato do DRE.
+     Preço, desconto, taxa e custo por pote = média real dos 3 meses fechados com venda antes do mês orçado.
+     Tamanho sem venda = média do cardápio. Despesas = valor da conta no OBZ; conta sem valor = média real dos mesmos meses. */
+  function orcPotes(ym) { var o = (D.config.orcPotes || {})[ym] || {}; return D.tamanhos.reduce(function (s, t) { return s + (+o[t.id] || 0); }, 0); }
+  function orcBase(ym) {
+    var at = mesAtual(), tv = mesesComDados().filter(function (m) { return vendasMes(m).length; });
+    var ms = tv.filter(function (m) { return m < ym && m < at; }).slice(-3); if (!ms.length) ms = tv.slice(0, 3);
+    var T = {}, imp = regime().tipo === 'mei' ? 0 : (+D.config.imposto || 0);
+    D.vendas.forEach(function (v) { if (!v.data || !noPer(v.data, ms.length ? ms : ['-'])) return;
+      var np = potesVenda(v); if (!np) return;
+      var bruto = v.itens.reduce(function (s, i) { return s + i.qtd * i.preco; }, 0) || 1, f = (+v.desconto || 0) / bruto, c = canal(v.canal), saco = sacosVenda(v, { ate: v.data }) / np;
+      v.itens.forEach(function (it) { if (!it.tam) return; var cv = cmvVenda(Object.assign({}, v, { itens: [it] })); if (cv.sem) return;
+        var o = T[it.tam] = T[it.tam] || { q: 0, bruta: 0, desc: 0, taxa: 0, ins: 0, emb: 0, kit: 0 }, b = it.qtd * it.preco;
+        o.q += it.qtd; o.bruta += b; o.desc += b * f; o.taxa += b * (1 - f) * (c ? +c.taxa || 0 : 0); o.ins += cv.ins; o.emb += cv.emb; o.kit += saco * it.qtd; }); });
+    D.tamanhos.forEach(function (t) { if (T[t.id] && T[t.id].q) return; var o = T[t.id] = { q: 0, bruta: 0, desc: 0, taxa: 0, ins: 0, emb: 0, kit: 0 }, cid = D.canais[0] && D.canais[0].id;
+      produtosAtivos().forEach(function (p) { if (!p.receita) return; var x = precificar(p.id, t.id, cid, null, { semKit: true }); if (!x || !x.preco) return;
+        o.q++; o.bruta += x.preco; o.taxa += x.preco * (+(canal(cid) || {}).taxa || 0); x.custo.linhas.forEach(function (l) { if (l.id === 'base' || l.id === 'cob') o.ins += l.valor; else o.emb += l.valor; }); }); });
+    var C = {}; despesasDRE().forEach(function (d) { if (noPer(d.data, ms.length ? ms : ['-'])) C[d.conta] = (C[d.conta] || 0) + (+d.valor || 0) / ms.length; });
+    return { meses: ms, tam: T, contas: C, imp: imp };
+  }
+  function orcMes(ym) {
+    var n = orcPotes(ym); if (!n) return null;
+    var B = orcBase(ym), P = D.config.orcPotes[ym], rg = regime(), mei = rg.tipo === 'mei';
+    var o = { orc: true, base: B.meses, potes: n, bruta: 0, desc: 0, taxa: 0, ins: 0, emb: 0, kit: 0, impV: 0, dasV: 0, impOutros: 0, desp: {}, despT: 0, inss: 0, fin: 0, finD: {}, retiradas: 0 };
+    D.tamanhos.forEach(function (t) { var q = +P[t.id] || 0, b = B.tam[t.id]; if (!q || !b || !b.q) return; ['bruta', 'desc', 'taxa', 'ins', 'emb', 'kit'].forEach(function (k) { o[k] += b[k] / b.q * q; }); });
+    o.impV = (o.bruta - o.desc) * B.imp;
+    contasOBZ().forEach(function (c) { if (mei && c.id === 'das') return; var v = +c.valor || B.contas[c.id] || 0; if (!v) return;
+      if (c.pacote === 'Impostos') o.impOutros += v; else if (c.pacote === 'Financeiro') { o.fin += v; o.finD[c.nome] = (o.finD[c.nome] || 0) + v; } else { o.desp[c.pacote] = (o.desp[c.pacote] || 0) + v; o.despT += v; } });
+    if (mei) { o.dasV = (+rg.icms || 0) + (+rg.iss || 0); o.inss = +rg.inss || 0; if (o.inss) { o.desp['Pessoal'] = (o.desp['Pessoal'] || 0) + o.inss; o.despT += o.inss; } }
+    return fechaDRE(o, rg.tipo === 'presumido' ? (+rg.aliqIR || 0) : 0);
+  }
+  function fechaDRE(o, aliqIR) {
     o.imp = o.impV + o.dasV + o.impOutros; o.ded = o.desc + o.imp + o.taxa; o.liq = o.bruta - o.ded;
     o.cmv = o.ins + o.emb; o.bruto = o.liq - o.cmv; o.mc = o.bruto - o.kit; o.oper = o.mc - o.despT;
-    o.lair = o.oper - o.fin; o.ir = o.bruta * aliqIR; o.res = o.lair - o.ir;
-    o.rec = o.bruta; o.cprod = o.cmv + o.kit;   // nomes antigos
-    return o;
+    o.lair = o.oper - o.fin; o.ir = o.bruta * aliqIR; o.res = o.lair - o.ir; o.rec = o.bruta; o.cprod = o.cmv + o.kit; return o;
   }
+  function orcSoma(ms) {
+    var l = ms.map(orcMes).filter(Boolean); if (!l.length) return null;
+    return l.reduce(function (s, o) { Object.keys(o).forEach(function (k) { if (typeof o[k] === 'number') s[k] = (s[k] || 0) + o[k]; else if (k === 'desp' || k === 'finD') { s[k] = s[k] || {}; Object.keys(o[k]).forEach(function (j) { s[k][j] = (s[k][j] || 0) + o[k][j]; }); } }); return s; }, {});
+  }
+  /* meta de lucro líquido do mês: a do orçamento; mês sem orçamento usa o parâmetro */
+  function metaLucro(ym) { var o = orcMes(ym); return o ? o.res : (+D.config.metaLucroMes || 0); }
 
   /* itens por trás de uma linha do DRE (o PC e o app abrem o mesmo detalhe) */
   var DRE_LINHA = { rec: 'Receita bruta', desc: 'Descontos', imp: 'Impostos sobre a venda', taxa: 'Taxas de canal', ins: 'Insumos dos potes vendidos', emb: 'Embalagens dos potes vendidos', kit: 'Sacos de entrega (térmico e kraft)', desp: 'Despesas', fin: 'Resultado financeiro', ir: 'IR / CSLL' };
-  function dreItens(l, pk, ym) {
+  function dreItens(l, pk, ym, fil) {
     var rows = [], rg = regime(), mei = rg.tipo === 'mei', aliqV = mei ? 0 : (+D.config.imposto || 0);
     var resumo = function (v) { return v.itens.map(function (i) { return i.qtd + '× ' + nomeItem(i).replace(/ com .*/, '') + (i.tam ? ' ' + i.tam : ''); }).join(' · '); };
-    if (l === 'rec' || l === 'desc' || l === 'taxa' || l === 'kit' || l === 'ins' || l === 'emb' || (l === 'imp' && aliqV)) D.vendas.forEach(function (v) { if (!noPer(v.data, ym)) return;
+    if (l === 'rec' || l === 'desc' || l === 'taxa' || l === 'kit' || l === 'ins' || l === 'emb' || (l === 'imp' && aliqV)) vendasFil(fil).forEach(function (v) { if (!noPer(v.data, ym)) return;
       var bruto = v.itens.reduce(function (s, i) { return s + i.qtd * i.preco; }, 0), liq = totalVenda(v), rep = v.itens.every(function (i) { return !i.produto && !i.tam; }), c = canal(v.canal), val = 0;
       if (l === 'rec') val = bruto; else if (l === 'desc') val = bruto - liq; else if (l === 'taxa') val = rep ? 0 : liq * (c ? +c.taxa || 0 : 0);
       else if (l === 'imp') val = rep ? 0 : liq * aliqV; else if (l === 'ins' || l === 'emb') val = cmvVenda(v)[l];
       else val = sacosVenda(v, { ate: v.data });
       if (Math.abs(val) > 0.004) rows.push({ d: v.data, desc: nomeCliente(v), det: resumo(v) + ' · ' + (c ? c.nome : v.canal), v: val, tipo: 'venda', id: v.id }); });
     if (l === 'imp' || l === 'desp' || l === 'fin') {
-      var o = dre(ym);
+      var o = dre(ym, fil);
       if (mei && (l === 'imp' || (l === 'desp' && pk === 'Pessoal'))) o.das.forEach(function (x) { var val = l === 'imp' ? x.icms : x.inss;
         if (val) rows.push({ d: x.ym + '-01', desc: l === 'imp' ? 'DAS · ICMS/ISS' : 'DAS · INSS do MEI', det: nomeMes(x.ym, true) + (x.auto ? ' · automático (valor do regime)' : ' · DAS lançado'), v: val, tipo: 'das' }); });
-      despesasDRE().forEach(function (d) { if (!noPer(d.data, ym) || (mei && d.conta === 'das')) return; var p = pacoteDespesa(d);
+      despesasFil(fil).forEach(function (d) { if (!noPer(d.data, ym) || (mei && d.conta === 'das')) return; var p = pacoteDespesa(d);
         var ok = l === 'imp' ? p === 'Impostos' : l === 'fin' ? p === 'Financeiro' : (p !== 'Impostos' && p !== 'Financeiro' && (!pk || p === pk));
         if (ok) rows.push({ d: d.data, desc: d.desc, det: d.categoria + (d._compra ? ' · compra' : ''), v: +d.valor || 0, tipo: d._compra ? 'compra' : 'despesa', id: d.id }); });
     }
-    if (l === 'ir') { var a = rg.tipo === 'presumido' ? +rg.aliqIR || 0 : 0; mesesDe(ym).forEach(function (m) { var b = 0; D.vendas.forEach(function (v) { if (noPer(v.data, m)) b += v.itens.reduce(function (s, i) { return s + i.qtd * i.preco; }, 0); }); if (b * a) rows.push({ d: m + '-01', desc: 'IR / CSLL', det: nomeMes(m, true) + ' · ' + pct(a, 2) + ' da receita', v: b * a, tipo: 'ir' }); }); }
+    if (l === 'ir') { var a = rg.tipo === 'presumido' ? +rg.aliqIR || 0 : 0; mesesDe(ym).forEach(function (m) { var b = 0; vendasFil(fil).forEach(function (v) { if (noPer(v.data, m)) b += v.itens.reduce(function (s, i) { return s + i.qtd * i.preco; }, 0); }); if (b * a) rows.push({ d: m + '-01', desc: 'IR / CSLL', det: nomeMes(m, true) + ' · ' + pct(a, 2) + ' da receita', v: b * a, tipo: 'ir' }); }); }
     return rows.sort(function (x, y) { return x.d < y.d ? 1 : x.d > y.d ? -1 : 0; });
   }
 
@@ -697,7 +753,7 @@
     indiretosMes: indiretosMes, indiretoKg: indiretoKg, contasOBZ: contasOBZ, contaOBZ: contaOBZ, pacoteDespesa: pacoteDespesa, obzPorPacote: obzPorPacote, PACOTES_OBZ: PACOTES_OBZ, custoPote: custoPote, taxaCanal: taxaCanal,
     precoTabela: precoTabela, definirPreco: definirPreco, precificar: precificar, metaPotes: metaPotes,
     totalVenda: totalVenda, potesVenda: potesVenda, resultadoVenda: resultadoVenda, vendasMes: vendasMes, nomeItem: nomeItem, nomeCliente: nomeCliente,
-    resumo: resumo, mesesComDados: mesesComDados, caixa: caixa, extrato: extrato, saldoConta: saldoConta, dre: dre, dreItens: dreItens, rateioPote: rateioPote, SACOS: SACOS, sacosVenda: sacosVenda, gastosDRE: gastosDRE, cmvVenda: cmvVenda, DRE_LINHA: DRE_LINHA, regime: regime, dasMensal: dasMensal, NOME_SOCIO: NOME_SOCIO,
+    resumo: resumo, mesesComDados: mesesComDados, caixa: caixa, extrato: extrato, saldoConta: saldoConta, orcMes: orcMes, orcSoma: orcSoma, orcPotes: orcPotes, metaLucro: metaLucro, dre: dre, dreItens: dreItens, rateioPote: rateioPote, SACOS: SACOS, sacosVenda: sacosVenda, gastosDRE: gastosDRE, cmvVenda: cmvVenda, DRE_LINHA: DRE_LINHA, regime: regime, dasMensal: dasMensal, NOME_SOCIO: NOME_SOCIO,
     consumoProducao: consumoProducao, estoque: estoque, estoqueBaixo: estoqueBaixo,
     produtosAtivos: produtosAtivos, tamanhosAtivos: tamanhosAtivos, unidade: unidade, qtdFmt: qtdFmt,
   };
