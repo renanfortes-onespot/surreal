@@ -501,8 +501,13 @@
     var l = ms.map(orcMes).filter(Boolean); if (!l.length) return null;
     return l.reduce(function (s, o) { Object.keys(o).forEach(function (k) { if (typeof o[k] === 'number') s[k] = (s[k] || 0) + o[k]; else if (k === 'desp' || k === 'finD') { s[k] = s[k] || {}; Object.keys(o[k]).forEach(function (j) { s[k][j] = (s[k][j] || 0) + o[k][j]; }); } }); return s; }, {});
   }
-  /* meta de lucro líquido do mês: a do orçamento; mês sem orçamento usa o parâmetro */
-  function metaLucro(ym) { var o = orcMes(ym); return o ? o.res : (+D.config.metaLucroMes || 0); }
+  /* meta de lucro líquido do mês = a do orçamento. Ano sem orçamento nenhum usa o parâmetro, a partir do 1º mês com movimento.
+     null = mês sem meta */
+  function metaLucro(ym) {
+    var o = orcMes(ym); if (o) return o.res;
+    var P = D.config.orcPotes || {}, ano = ym.slice(0, 4), tem = Object.keys(P).some(function (m) { return m.slice(0, 4) === ano && orcPotes(m); });
+    return tem || ym < mesesComDados()[0] ? null : (+D.config.metaLucroMes || 0);
+  }
 
   /* itens por trás de uma linha do DRE (o PC e o app abrem o mesmo detalhe) */
   var DRE_LINHA = { rec: 'Receita bruta', desc: 'Descontos', imp: 'Impostos sobre a venda', taxa: 'Taxas de canal', ins: 'Insumos dos potes vendidos', emb: 'Embalagens dos potes vendidos', kit: 'Sacos de entrega (térmico e kraft)', desp: 'Despesas', fin: 'Resultado financeiro', ir: 'IR / CSLL' };

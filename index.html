@@ -13,13 +13,13 @@
 <link rel="icon" href="img/icone-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script>window.SG_BUILD='20261204230558';</script>
-<script src="shared/versao.js?v=20261204230558"></script>
-<script src="shared/config.js?v=20261204230558"></script>
-<script src="shared/seed.js?v=20261204230558"></script>
-<script src="shared/biblioteca.js?v=20261204230558"></script>
-<script src="shared/core.js?v=20261204230558"></script>
-<script src="shared/remote.js?v=20261204230558"></script>
+<script>window.SG_BUILD='20261204231544';</script>
+<script src="shared/versao.js?v=20261204231544"></script>
+<script src="shared/config.js?v=20261204231544"></script>
+<script src="shared/seed.js?v=20261204231544"></script>
+<script src="shared/biblioteca.js?v=20261204231544"></script>
+<script src="shared/core.js?v=20261204231544"></script>
+<script src="shared/remote.js?v=20261204231544"></script>
 <style>
 /* ============================================================
    SURREAL · gelato artesanal — app (PWA)
@@ -488,7 +488,7 @@ TELAS.inicio = function(){
   h += '<div class="card tap" onclick="aba(\'caixa\')"><div class="rot" style="display:flex;justify-content:space-between"><span>Dinheiro em conta hoje</span><span style="color:var(--txt3)">ver caixa ›</span></div><div class="big'+(sc<0?' neg':'')+'">'+SG.brl(sc)+'</div>'
     + '<div class="kp3"><div>Entrou em '+SG.MES3[+ym.slice(5)-1]+'<b class="pos">'+SG.brl(cx.entradas)+'</b></div><div>Saiu em '+SG.MES3[+ym.slice(5)-1]+'<b class="neg">'+SG.brl(cx.saidas)+'</b></div><div>Sobrou<b class="'+(cx.operacional>=0?'pos':'neg')+'">'+SG.brl(cx.operacional)+'</b></div></div>'
     + (cx.retiradas||cx.aportes?'<div class="nota2">'+(cx.retiradas?'Retiradas dos sócios no mês: '+SG.brl(cx.retiradas):'')+(cx.retiradas&&cx.aportes?' · ':'')+(cx.aportes?'Aportes: '+SG.brl(cx.aportes):'')+'</div>':'')+'</div>';
-  h += '<div class="card meta"><b>Meta de lucro do mês</b><div class="barra"><i style="width:'+pr+'%"></i></div><div class="pe"><span>'+SG.brl(o.res)+' de '+SG.brl(meta)+'</span><span>'+Math.round(pr)+'%</span></div></div>';
+  if(meta!=null) h += '<div class="card meta"><b>Meta de lucro do mês</b><div class="barra"><i style="width:'+pr+'%"></i></div><div class="pe"><span>'+SG.brl(o.res)+' de '+SG.brl(meta)+'</span><span>'+Math.round(pr)+'%</span></div></div>';
   h += '<div class="atalhos"><button onclick="novoPedido()"><i>'+ic('sacola')+'</i>Novo pedido</button><button onclick="abre(\'producaoNova\',{form:1})"><i>'+ic('pote')+'</i>Produzir</button><button onclick="abre(\'compraNova\',{form:1})"><i>'+ic('carrinho')+'</i>Compra</button></div>';
   if (baixo.length) h += '<div class="aviso2">'+ic('alerta')+'<div><b>Estoque baixo:</b> '+baixo.map(function(b){return esc(b.insumo.nome);}).join(', ')+'</div></div>';
   h += '<div class="sec">Pedidos em aberto<span class="cont">'+abertos.length+'</span></div>';
