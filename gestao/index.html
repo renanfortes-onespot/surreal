@@ -10,15 +10,15 @@
 <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script>window.SG_BUILD='20261204232812';</script>
-<script src="../shared/versao.js?v=20261204232812"></script>
-<script src="../shared/config.js?v=20261204232812"></script>
-<script src="../shared/seed.js?v=20261204232812"></script>
-<script src="../shared/biblioteca.js?v=20261204232812"></script>
-<script src="../shared/core.js?v=20261204232812"></script>
+<script>window.SG_BUILD='20261221195220';</script>
+<script src="../shared/versao.js?v=20261221195220"></script>
+<script src="../shared/config.js?v=20261221195220"></script>
+<script src="../shared/seed.js?v=20261221195220"></script>
+<script src="../shared/biblioteca.js?v=20261221195220"></script>
+<script src="../shared/core.js?v=20261221195220"></script>
 <script src="../assets/excel-export.js"></script>
 <script src="../assets/pdf-export.js"></script>
-<script src="../shared/remote.js?v=20261204232812"></script>
+<script src="../shared/remote.js?v=20261221195220"></script>
 <style>
 /* ============================================================
    SURREAL — Painel de gestão (PC). OneSpot · 16/10/2026
@@ -647,7 +647,7 @@ function filtros(){}   /* os filtros moram na barra do topo (barraFiltros), por 
 
 /* ════════ filtros multisseleção — padrão "casca nova" 6.1 ════════
    Set vazio = Todos. Desmarcar com tudo marcado = "todos menos este". "só" = só esta opção. */
-var F={ano:new Set([SG.mesAtual().slice(0,4)]), tipS:new Set(), catS:new Set(), per:new Set([SG.mesAtual()]), can:new Set(), sab:new Set(), tam:new Set(), cli:new Set(), sit:new Set(), tip:new Set(), catI:new Set(), catD:new Set(), tipR:new Set(), tipC:new Set(), tipI:new Set()};
+var F={ano:new Set([SG.mesAtual().slice(0,4)]), tipS:new Set(), catS:new Set(), per:new Set([SG.mesAtual()]), can:new Set(), sab:new Set(), tam:new Set(), cli:new Set(), sit:new Set(), tip:new Set(), catI:new Set(), catD:new Set(), tipR:new Set(), tipC:new Set(), tipI:new Set(), atv:new Set()};
 var SIT_L={pago:'Pago', receber:'A receber', entregue:'Entregue', entregar:'A entregar'};
 var FDEF={
   /* Ano: um de cada vez, do primeiro ano com movimento até o ano que vem */
@@ -665,12 +665,13 @@ var FDEF={
   tipC:{n:'Tipo de cliente', ic:'clientes', itens:function(){ return ['consumidor','revenda']; }, lbl:function(k){ return k==='revenda'?'Revenda':'Consumidor'; }},
   tipS:{n:'Tipo', ic:'lista', itens:function(){ return Object.keys(TIPO_S); }, lbl:function(k){ return TIPO_S[k]; }},
   catS:{n:'Categoria', ic:'tag', itens:function(){ var o={}; todasSaidas().forEach(function(x){o[x.cat]=1;}); return Object.keys(o).sort(); }, lbl:function(x){return x;}},
+  atv:{n:'Situação', ic:'ok', itens:function(){ return ['ativo','inativo']; }, lbl:function(k){ return k==='inativo'?'Inativo':'Ativo (no cardápio)'; }},
   tipI:{n:'Tipo', ic:'insumo', itens:function(){ return ['ingrediente','embalagem']; }, lbl:function(k){ return k==='embalagem'?'Embalagem':'Ingrediente'; }},
 };
 var FVIS={
   resumo:['ano','per','can','sab','tam','cli'], vendasA:['ano','per','can','sab','tam','cli'], dreG:['ano','per','sab','tam'], dre:['ano','per','sab','tam'], orc:['ano','per'], caixa:['ano','per'], simulador:[], cenarios:['tam','can'],
   lancamentos:['ano','per','tip','can','cli','sit'], pedidos:['ano','per','can','cli','sab','tam','sit'], producao:['ano','per','sab'], compras:['ano','per','tipI','catI'], despesas:['ano','per','catD'], saidas:['ano','per','tipS','catS'],
-  estoque:['sab','tam','tipI','catI'], fichas:[], ordens:[], insumos:[], produtos:['can','sab'], clientes:['tipC'], parametros:[]
+  estoque:['sab','tam','tipI','catI'], fichas:[], ordens:[], insumos:[], produtos:['can','atv','sab'], clientes:['tipC'], parametros:[]
 };
 function barraFiltros(){
   var vis=FVIS[V.view]||[];
@@ -1849,7 +1850,7 @@ VIEWS.produtos=function(){
   var alvo=+D().config.margemAlvo, cid=prim('can','direto');
   /* canal da tabela = primeiro marcado no filtro Canal */
   sub('Cardápio: sabor = receita base + cobertura · preços do canal '+nCanal(cid)+' (filtro Canal) · margem colorida pela meta de '+SG.pct(alvo,0));
-  var ls=D().produtos.filter(function(p){return fOk('sab',p.id)&&qOk('pro',[p.nome]);}), ts=D().tamanhos;
+  var ls=D().produtos.filter(function(p){return fOk('sab',p.id)&&fOk('atv',p.ativo===false?'inativo':'ativo')&&qOk('pro',[p.nome]);}), ts=D().tamanhos;
   var cols=[{t:'Produto',f:function(p){return esc(p.nome);},s:function(p){return p.nome;},cls:'conta'},
     {t:'Situação',f:function(p){return p.ativo===false?'<span class="st cz">inativo</span>':'<span class="st vd">no cardápio</span>';},s:function(p){return p.ativo===false?'1':'0';}}];
   ts.forEach(function(t,k){ cols.push({t:(k===0?'<span class="ytd">'+esc(nCanal(cid).replace(' (mercadinhos)',''))+'</span>':'')+t.nome+' · '+t.ml, f:function(p){ var x=SG.precificar(p.id,t.id,cid); if(x.tabela==null) return '<span class="muted">—</span>'; return '<b style="color:var(--txt)">'+SG.brl(x.tabela)+'</b> '+(x.custo.semFicha?'':'<span class="'+corMg(x.margem)+'">'+SG.pct(x.margem,0)+'</span>'); }, v:function(p){ return SG.precoTabela(p.id,cid,t.id)||0; }, cls:'num'+(k===0?' sep-l':'')}); });
