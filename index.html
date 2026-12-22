@@ -13,13 +13,13 @@
 <link rel="icon" href="img/icone-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script>window.SG_BUILD='20261221195220';</script>
-<script src="shared/versao.js?v=20261221195220"></script>
-<script src="shared/config.js?v=20261221195220"></script>
-<script src="shared/seed.js?v=20261221195220"></script>
-<script src="shared/biblioteca.js?v=20261221195220"></script>
-<script src="shared/core.js?v=20261221195220"></script>
-<script src="shared/remote.js?v=20261221195220"></script>
+<script>window.SG_BUILD='20261222154710';</script>
+<script src="shared/versao.js?v=20261222154710"></script>
+<script src="shared/config.js?v=20261222154710"></script>
+<script src="shared/seed.js?v=20261222154710"></script>
+<script src="shared/biblioteca.js?v=20261222154710"></script>
+<script src="shared/core.js?v=20261222154710"></script>
+<script src="shared/remote.js?v=20261222154710"></script>
 <style>
 /* ============================================================
    SURREAL · gelato artesanal — app (PWA)
@@ -694,7 +694,7 @@ function salvaContagem(modo){
 
 /* PRODUÇÃO */
 TELAS.producaoNova = function(){
-  var rs=D().receitas.slice();
+  var rs=SG.receitasProducao();
   var h = cab('pote','Registrar produção','Lote feito hoje: baixa os insumos e soma os potes');
   h += '<div class="campo"><label>Sabor / receita</label><select id="prRec" onchange="prCalc()">'+opts(rs,'chocolate')+'</select></div>';
   h += '<div class="lado"><div class="campo"><label>Mistura (gramas)</label><input id="prKg" inputmode="decimal" value="1000" oninput="prCalc()"></div><div class="campo"><label>Data</label><input id="prData" type="date" value="'+SG.hoje()+'"></div></div>';
@@ -704,7 +704,7 @@ TELAS.producaoNova = function(){
   return h;
 };
 TELAS.producaoNova_depois = function(){ prProds(); prCalc(); };
-function prProds(){ var r=$('prRec').value; var ps=D().produtos.filter(function(p){return p.receita===r;}); $('prProd').innerHTML=opts(ps, ps[0]&&ps[0].id, ps.length?null:'— só a receita (cobertura/base) —'); }
+function prProds(){ var r=$('prRec').value; var ps=D().produtos.filter(function(p){return p.receita===r&&p.ativo!==false;}); $('prProd').innerHTML=opts(ps, ps[0]&&ps[0].id, ps.length?null:'— só a receita (cobertura/base) —'); }
 function prColeta(){ var potes={}; document.querySelectorAll('#corpo input[data-t]').forEach(function(i){ var v=numIn(i.value); if(v) potes[i.dataset.t]=v; }); return {receita:$('prRec').value, produto:$('prProd').value||null, kg:(numIn($('prKg').value)||0)/1000, potes:potes, data:$('prData').value||SG.hoje()}; }
 function prCalc(){
   if(document.activeElement && document.activeElement.id==='prRec') prProds();

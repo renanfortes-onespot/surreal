@@ -63,6 +63,8 @@
   function produto(id) { return por(D.produtos, id); }
   /* produtos que vendem uma receita; o "padrão" é o único sem cobertura (ou o único que existe) — é ele que recebe os potes de um lote sem produto escolhido */
   function produtosReceita(rid) { return D.produtos.filter(function (p) { return p.receita === rid; }); }
+  /* receitas que se pode produzir: complementos + sabores com algum produto ativo no cardápio (manter = receita que fica na lista mesmo inativa, ex.: lote já lançado) */
+  function receitasProducao(manter) { return D.receitas.filter(function (r) { return r.id === manter || r.tipo !== 'sabor' || produtosReceita(r.id).some(function (p) { return p.ativo !== false; }); }); }
   function produtoPadrao(rid) { var ps = produtosReceita(rid), a = ps.filter(function (p) { return p.ativo !== false; }), s = a.filter(function (p) { return !p.cobertura; }); return s.length === 1 ? s[0] : a.length === 1 ? a[0] : ps.length === 1 ? ps[0] : null; }
   function produtoLote(c) { if (c.produto) return produto(c.produto); var r = receita(c.receita); return r && r.tipo === 'sabor' ? produtoPadrao(c.receita) : null; }
   function tamanho(id) { return por(D.tamanhos, id); }
@@ -753,7 +755,7 @@
     carregar: carregar, salvar: salvar, resetar: resetar, aoMudar: aoMudar, novoId: novoId, usar: usar, notificar: notificar, aoSalvarLocal: aoSalvarLocal,
     get D() { return D; },
     brl: brl, brl0: brl0, pct: pct, num: num, hoje: hoje, dataBR: dataBR, dataCurta: dataCurta, nomeMes: nomeMes, mesAtual: mesAtual, addMes: addMes, MES3: MES3,
-    insumo: insumo, receita: receita, produto: produto, produtosReceita: produtosReceita, produtoPadrao: produtoPadrao, produtoLote: produtoLote, tamanho: tamanho, canal: canal, cliente: cliente,
+    insumo: insumo, receita: receita, produto: produto, produtosReceita: produtosReceita, receitasProducao: receitasProducao, produtoPadrao: produtoPadrao, produtoLote: produtoLote, tamanho: tamanho, canal: canal, cliente: cliente,
     ultimaCompra: ultimaCompra, bibPlano: bibPlano, bibImportar: bibImportar, bibLimpaCusto: bibLimpaCusto, bibGarantir: bibGarantir, ordem: ordem, opLotes: opLotes, opNecessidade: opNecessidade, opSugerir: opSugerir, potesBaixos: potesBaixos, opConcluir: opConcluir, bibDuplicados: bibDuplicados, bibJuntar: bibJuntar, dedupInsumos: dedupInsumos, fundirInsumo: fundirInsumo, custoInsumo: custoInsumo, custoReceitaKg: custoReceitaKg, pesoReceita: pesoReceita, composicao: composicao, balanco: balanco, compInsumo: compInsumo, faixasBal: faixasBal, balTipo: balTipo, BAL_MENU: BAL_MENU, BAL_COLS: BAL_COLS, BAL_TIPOS: BAL_TIPOS,
     indiretosMes: indiretosMes, indiretoKg: indiretoKg, contasOBZ: contasOBZ, contaOBZ: contaOBZ, pacoteDespesa: pacoteDespesa, obzPorPacote: obzPorPacote, PACOTES_OBZ: PACOTES_OBZ, custoPote: custoPote, taxaCanal: taxaCanal,
     precoTabela: precoTabela, definirPreco: definirPreco, precificar: precificar, metaPotes: metaPotes,

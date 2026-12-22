@@ -10,15 +10,15 @@
 <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script>window.SG_BUILD='20261221195220';</script>
-<script src="../shared/versao.js?v=20261221195220"></script>
-<script src="../shared/config.js?v=20261221195220"></script>
-<script src="../shared/seed.js?v=20261221195220"></script>
-<script src="../shared/biblioteca.js?v=20261221195220"></script>
-<script src="../shared/core.js?v=20261221195220"></script>
+<script>window.SG_BUILD='20261222154710';</script>
+<script src="../shared/versao.js?v=20261222154710"></script>
+<script src="../shared/config.js?v=20261222154710"></script>
+<script src="../shared/seed.js?v=20261222154710"></script>
+<script src="../shared/biblioteca.js?v=20261222154710"></script>
+<script src="../shared/core.js?v=20261222154710"></script>
 <script src="../assets/excel-export.js"></script>
 <script src="../assets/pdf-export.js"></script>
-<script src="../shared/remote.js?v=20261221195220"></script>
+<script src="../shared/remote.js?v=20261222154710"></script>
 <style>
 /* ============================================================
    SURREAL — Painel de gestão (PC). OneSpot · 16/10/2026
@@ -855,10 +855,13 @@ VIEWS.vendasA=function(){
   var ym=ymV(), ms=perMeses(), ytd=anoMeses(ym).filter(function(m){return m<=ym;}), dim=DIMS[V.dim];
   sub('Vendas por '+dim[0].toLowerCase()+' · '+perTxt()+' e acumulado do ano (YTD = Jan a '+SG.nomeMes(ym)+')');
   var A={}, tm={rec:0,potes:0,lucro:0}, ty={rec:0,potes:0,lucro:0};
-  function soma(ls, k, t){ ls.forEach(function(x){ var n=dim[1](x), o=A[n]=A[n]||{n:n,m:{rec:0,potes:0,lucro:0},y:{rec:0,potes:0,lucro:0}}; o[k].rec+=x.rec; o[k].potes+=x.potes; o[k].lucro+=x.lucro; t.rec+=x.rec; t.potes+=x.potes; t.lucro+=x.lucro; }); }
+  function soma(ls, k, t){ ls.forEach(function(x){ var n=dim[1](x), o=A[n]=A[n]||{n:n,m:{rec:0,potes:0,lucro:0},y:{rec:0,potes:0,lucro:0}}; o[k].n=(o[k].n||0)+1; o[k].rec+=x.rec; o[k].potes+=x.potes; o[k].lucro+=x.lucro; t.rec+=x.rec; t.potes+=x.potes; t.lucro+=x.lucro; }); }
   soma(linhasVenda(ms),'m',tm); soma(linhasVenda(ytd),'y',ty);
+  /* com Período filtrado, só quem vendeu nele; o Total do YTD soma as linhas que aparecem (o ano inteiro fica no topo) */
+  var ls=Object.values(A), noAno=ty.rec;
+  if(F.per.size){ ls=ls.filter(function(o){return o.m.n;}); ty={rec:0,potes:0,lucro:0}; ls.forEach(function(o){ ty.rec+=o.y.rec; ty.potes+=o.y.potes; ty.lucro+=o.y.lucro; }); }
   var r=resumoF(ms);
-  var h='<div class="hero col"><div><div class="hl">Faturamento · '+perTxt()+'</div><div class="hv">'+SG.brl(r.faturamento)+'</div></div><div class="hd"><div>Potes<b>'+r.potes+'</b></div><div>Pedidos<b>'+r.pedidos+'</b></div><div>Ticket médio<b>'+SG.brl(r.ticket)+'</b></div><div>Margem contrib.<b>'+SG.brl(r.lucro)+'</b></div><div>Faturamento no ano<b>'+SG.brl(ty.rec)+'</b></div></div></div>';
+  var h='<div class="hero col"><div><div class="hl">Faturamento · '+perTxt()+'</div><div class="hv">'+SG.brl(r.faturamento)+'</div></div><div class="hd"><div>Potes<b>'+r.potes+'</b></div><div>Pedidos<b>'+r.pedidos+'</b></div><div>Ticket médio<b>'+SG.brl(r.ticket)+'</b></div><div>Margem contrib.<b>'+SG.brl(r.lucro)+'</b></div><div>Faturamento no ano<b>'+SG.brl(noAno)+'</b></div></div></div>';
   var mg=function(o){ return o.rec?o.lucro/o.rec:null; };
   var cols=[
     {t:dim[0],f:function(o){return esc(o.n);},s:function(o){return o.n;},cls:'conta'},
@@ -874,7 +877,7 @@ VIEWS.vendasA=function(){
   if(!ORD.tVen) ORD.tVen={i:6,d:-1};
   var dims='<div class="dims">'+Object.keys(DIMS).map(function(k){return '<button class="dimb'+(k===V.dim?' on':'')+'" onclick="V.dim=\''+k+'\';render()">'+DIMS[k][0]+'</button>';}).join('')+'</div>';
   h+='<div class="card tsec"><div class="thead-row"><div class="tsub" style="flex:1">Margem de contribuição = venda − custo dos potes − taxa do canal, antes das despesas fixas · cor pela meta de '+SG.pct(D().config.margemAlvo,0)+'</div>'+dims+'</div><div class="twrap">'
-    + tabela('tVen', cols, Object.values(A), ['Total', tm.potes, SG.brl(tm.rec), SG.brl(tm.lucro), SG.pct(tm.rec?tm.lucro/tm.rec:0,0), ty.potes, SG.brl(ty.rec), SG.brl(ty.lucro), SG.pct(ty.rec?ty.lucro/ty.rec:0,0)])+'</div></div>';
+    + tabela('tVen', cols, ls, ['Total', tm.potes, SG.brl(tm.rec), SG.brl(tm.lucro), SG.pct(tm.rec?tm.lucro/tm.rec:0,0), ty.potes, SG.brl(ty.rec), SG.brl(ty.lucro), SG.pct(ty.rec?ty.lucro/ty.rec:0,0)])+'</div></div>';
   $('view').innerHTML=h;
 };
 
@@ -1425,12 +1428,12 @@ function salvaOrdem(){ OP.data=$('opData').value||SG.hoje(); OP.obs=($('opObs').
 function opConcluir(){ if(!OP.id) return; var N=SG.opNecessidade(OP); if(!confirm('Concluir esta ordem? Vai criar '+N.lotes.length+(N.lotes.length>1?' lotes':' lote')+' de produção com a data de hoje, baixar os insumos e somar '+N.potes+' potes no estoque.')) return;
   Object.assign(SG.ordem(OP.id),{itens:OP.itens,obs:($('opObs').value||'').trim()}); var ids=SG.opConcluir(OP.id, SG.hoje(), eu().id); fecharModal(); toast((ids?ids.length:0)+' lotes criados em Produção'); }
 function abrirProducao(id, rid){
-  var p=id?D().producoes.filter(function(x){return x.id===id;})[0]:null, rs=D().receitas.slice();
-  var ult=D().producoes.slice().sort(function(a,b){return (b.ts||0)-(a.ts||0);})[0], r0=rid||(ult&&SG.receita(ult.receita)?ult.receita:null)||(rs[0]&&rs[0].id);
+  var p=id?D().producoes.filter(function(x){return x.id===id;})[0]:null, rs=SG.receitasProducao(p?p.receita:rid);
+  var ult=D().producoes.slice().sort(function(a,b){return (b.ts||0)-(a.ts||0);})[0], r0=rid||(ult&&rs.some(function(r){return r.id===ult.receita;})?ult.receita:null)||(rs[0]&&rs[0].id);
   PR=p?JSON.parse(JSON.stringify(p)):{id:null,data:SG.hoje(),receita:r0,produto:undefined,kg:1,potes:{}};
   var dados='<div class="frow"><div class="fld"><label>Data</label><input class="inp" type="date" id="prData" value="'+PR.data+'"></div><div class="fld"><label>Mistura (gramas)</label><input class="inp num" id="prKg" value="'+nv(PR.kg*1000,0)+'" placeholder="ex.: 1000" oninput="PR.kg=(numIn(this.value)||0)/1000;prCalc()"></div></div>'
     + '<div class="fld"><label>Receita</label><select class="inp" id="prRec" onchange="PR.receita=this.value;PR.produto=undefined;prProds();prCalc()">'
-      + [['sabor','Sabores'],['cobertura','Complementos']].map(function(g){ var l=rs.filter(function(r){return tipoR(r)===g[0];}); return l.length?'<optgroup label="'+g[1]+'">'+l.map(function(r){return '<option value="'+r.id+'"'+(r.id===PR.receita?' selected':'')+'>'+esc(r.nome)+'</option>';}).join('')+'</optgroup>':''; }).join('')+'</select><div class="fdica">sabor sem ficha técnica não aparece · <a href="#" style="color:var(--acc2)" onclick="event.preventDefault();abrirReceita(null)">criar ficha técnica</a></div></div>'
+      + [['sabor','Sabores'],['cobertura','Complementos']].map(function(g){ var l=rs.filter(function(r){return tipoR(r)===g[0];}); return l.length?'<optgroup label="'+g[1]+'">'+l.map(function(r){return '<option value="'+r.id+'"'+(r.id===PR.receita?' selected':'')+'>'+esc(r.nome)+'</option>';}).join('')+'</optgroup>':''; }).join('')+'</select><div class="fdica">só sabores ativos no cardápio · <a href="#" style="color:var(--acc2)" onclick="event.preventDefault();abrirReceita(null)">criar ficha técnica</a></div></div>'
     + '<div class="fld" id="prProdBox"></div>'
     + '<div class="fld"><label>Potes envasados</label><div class="frow f4">'+SG.tamanhosAtivos().map(function(t){return '<div class="fld" style="margin:0"><label>'+t.nome+' · '+t.ml+' ml</label><input class="inp num" data-t="'+t.id+'" value="'+(PR.potes[t.id]||'')+'" placeholder="0" oninput="prPotes()"></div>';}).join('')+'</div></div>'
     + '<div class="mk" id="prMk"></div><div class="erro" id="prErro"></div>';
