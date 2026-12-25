@@ -10,15 +10,15 @@
 <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script>window.SG_BUILD='20261225134916';</script>
-<script src="../shared/versao.js?v=20261225134916"></script>
-<script src="../shared/config.js?v=20261225134916"></script>
-<script src="../shared/seed.js?v=20261225134916"></script>
-<script src="../shared/biblioteca.js?v=20261225134916"></script>
-<script src="../shared/core.js?v=20261225134916"></script>
+<script>window.SG_BUILD='20261225135151';</script>
+<script src="../shared/versao.js?v=20261225135151"></script>
+<script src="../shared/config.js?v=20261225135151"></script>
+<script src="../shared/seed.js?v=20261225135151"></script>
+<script src="../shared/biblioteca.js?v=20261225135151"></script>
+<script src="../shared/core.js?v=20261225135151"></script>
 <script src="../assets/excel-export.js"></script>
 <script src="../assets/pdf-export.js"></script>
-<script src="../shared/remote.js?v=20261225134916"></script>
+<script src="../shared/remote.js?v=20261225135151"></script>
 <style>
 /* ============================================================
    SURREAL — Painel de gestão (PC). OneSpot · 16/10/2026
@@ -444,6 +444,10 @@ table.dre.dmes thead th.sep-l,table.dre.dmes tr.total.fim td.sep-l,table.dre.dme
 .rf-tab table.dre input[type=checkbox]{width:14px;height:14px;margin:0;vertical-align:middle;accent-color:var(--acc);}
 .rf-tab table.dre td .x,.rf-tab table.dre td button{height:22px;line-height:1;}
 .rf-tab table.dre tr.total td,.rf-tab table.dre tr.stat td{padding-top:7px !important;padding-bottom:7px !important;}
+.rf-top{grid-template-columns:1.5fr max-content 1.1fr 84px 112px max-content 1.3fr;} .rf-top.conc{grid-template-columns:1.3fr max-content 1fr 84px 112px max-content max-content 1fr;}
+.rf-tab table.dre th:first-child{width:21%;} .rf-tab table.dre th:nth-child(2){width:7%;} .rf-tab table.dre th:nth-child(n+3):nth-child(-n+10){width:6.8%;} .rf-tab table.dre th:nth-child(11){width:8%;} .rf-tab table.dre th:nth-child(12){width:6.4%;} .rf-tab table.dre th:nth-child(13){width:3.2%;} .rf-tab table.dre thead th{white-space:normal;}
+.alca{display:inline-flex;align-items:center;justify-content:center;width:18px;height:24px;margin:0 4px 0 -4px;vertical-align:middle;color:var(--txt3);cursor:grab;touch-action:none;} .alca:hover{color:var(--acc2);} .alca svg{width:9px;height:14px;}
+.rf-tab tr.arr td{opacity:.4;} .rf-tab tr.ant td{box-shadow:inset 0 2px 0 var(--acc);} .rf-tab tr.dep td{box-shadow:inset 0 -2px 0 var(--acc);}
 /* ajustes finais: rótulo do card pode quebrar em 2 linhas; itens do menu numa linha só; última linha de total com fundo */
 .kpi .kl{white-space:normal;overflow:visible;line-height:1.25;}
 .s-item{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
@@ -1669,7 +1673,7 @@ function abrirReceita(id){
   var r=id?SG.receita(id):null;
   RF=r?JSON.parse(JSON.stringify(r)):{id:null,nome:'',tipo:'sabor',rendKg:1,itens:[],obs:''};
   if(!RF.bal) RF.bal=SG.balTipo(RF);
-  V.rec=id||'novo'; V.view='fichas'; render(); $('view').scrollTop=0;
+  RF_ALVO=null; V.rec=id||'novo'; V.view='fichas'; render(); $('view').scrollTop=0;
 }
 function fecharReceita(){ V.rec=null; render(); }
 /* ficha da receita, dentro da visão Receitas (no lugar da lista) */
@@ -1678,11 +1682,13 @@ function fichaReceita(){
   if(id&&!r){ V.rec=null; render(); return; }
   if(!RF||(RF.id||null)!==id){ RF=r?JSON.parse(JSON.stringify(r)):{id:null,nome:'',tipo:'sabor',rendKg:1,itens:[],obs:''}; if(!RF.bal) RF.bal=SG.balTipo(RF); }
   sub((r?'Receita · '+r.nome:'Nova receita')+' · edite e clique em Salvar');
-  var top='<div class="rf-top"><div class="fld"><label>Nome</label><input class="inp" id="rfNome" value="'+esc(RF.nome)+'" placeholder="Ex.: Pistache"></div>'
+  var top='<div class="rf-top'+(RF.concentra?' conc':'')+'"><div class="fld"><label>Nome</label><input class="inp" id="rfNome" value="'+esc(RF.nome)+'" placeholder="Ex.: Pistache"></div>'
     + '<div class="fld"><label>Tipo</label>'+segH('rfTipo',[['sabor','Sabor'],['cobertura','Complemento']],tipoR(RF),'rfTipoSet')+'</div>'
     + '<div class="fld"><label>Balanceamento</label><select class="inp" id="rfBal" onchange="RF.bal=this.value;RF._balManual=1;rfCalc()">'+balOpts(RF.bal)+'</select></div>'
     + '<div class="fld"><label>Rende (g)</label><input class="inp num" id="rfRend" value="'+nv(RF.rendKg*1000,0)+'" oninput="RF.rendKg=(numIn(this.value)||1000)/1000;rfCalc()" title="Menos que o peso dos ingredientes quando perde água (coar, reduzir)"></div>'
-    + '<div class="fld"><label>Balanço sobre</label>'+segH('rfConc',[['0','Peso total'],['1','Rendimento']],RF.concentra?'1':'0','rfConcSet')+'</div>'
+    + '<div class="fld"><label title="Mostra as gramas para essa quantidade. A receita salva não muda.">Calcular para</label><select class="inp" id="rfAlvo" onchange="rfAlvoSet(this.value)"></select></div>'
+    /* só nas receitas que já concentram (ex.: iogurte coado): dá para voltar ao peso total sem mudar o balanço delas em silêncio */
+    + (!RF.concentra?'':'<div class="fld"><label>Balanço sobre</label>'+segH('rfConc',[['0','Peso total'],['1','Rendimento']],RF.concentra?'1':'0','rfConcSet')+'</div>')
     + '<div class="fld" id="rfCardBox"'+(RF.tipo==='sabor'?'':' style="visibility:hidden"')+'><label title="Ligado: o produto nasce e se atualiza junto com a receita">Vende no cardápio</label>'+segH('rfCard',[['1','Sim'],['0','Não']],rfVende()?'1':'0','rfCardSet')+'</div>'
     + '<div class="fld"><label>Observações</label><input class="inp" id="rfObs" value="'+esc(RF.obs||'')+'" placeholder="Opcional"></div></div>';
   var opIns=D().insumos.filter(function(i){return i.tipo==='ingrediente';}).slice().sort(function(a,b){return a.nome.localeCompare(b.nome);}), opRec=D().receitas.filter(function(x){return x.id!==id;});
@@ -1693,6 +1699,21 @@ function fichaReceita(){
 }
 function rfVende(){ if(RF.cardapio!=null) return RF.cardapio!==false; var ps=RF.id?SG.produtosReceita(RF.id):[]; return !ps.length||ps.some(function(p){return p.ativo!==false;}); }
 function rfCardSet(v){ RF.cardapio=v==='1'; }
+/* CALCULAR PARA: de 500 em 500 g. É só a tela: as gramas aparecem multiplicadas e o que se digita volta para a base da receita */
+var RF_ALVO=null;
+function rfBase(){ return Math.round((RF.rendKg||1)*1000); }
+function rfFator(){ return RF_ALVO?RF_ALVO/rfBase():1; }
+function rfAlvoSet(v){ RF_ALVO=+v===rfBase()?null:+v; rfCalc(); }
+function rfAlvoOps(){ var e=$('rfAlvo'); if(!e) return; var b=rfBase(), l=[b]; for(var g=500;g<=10000;g+=500) if(g!==b) l.push(g); if(RF_ALVO&&l.indexOf(RF_ALVO)<0) l.push(RF_ALVO); l.sort(function(x,y){return x-y;}); e.innerHTML=l.map(function(g){ return '<option value="'+g+'"'+(g===(RF_ALVO||b)?' selected':'')+'>'+SG.num(g,0)+' g</option>'; }).join(''); }
+/* arrastar a linha pela alça (mouse ou dedo) muda a ordem dos ingredientes; grava ao Salvar */
+function rfArrasta(e,de){
+  e.preventDefault(); var tb=$('rfIt').querySelector('tbody'), ls=[].slice.call(tb.querySelectorAll('tr.ing')), para=de; ls[de].classList.add('arr');
+  function limpa(){ ls.forEach(function(t){ t.classList.remove('ant','dep'); }); }
+  function move(ev){ limpa(); para=ls.length; for(var k=0;k<ls.length;k++){ var r=ls[k].getBoundingClientRect(); if(ev.clientY<r.top+r.height/2){ para=k; break; } } if(para<ls.length) ls[para].classList.add('ant'); else ls[ls.length-1].classList.add('dep'); }
+  function fim(ev){ document.removeEventListener('pointermove',move); document.removeEventListener('pointerup',fim); document.removeEventListener('pointercancel',fim);
+    if(ev.type==='pointerup'&&para!==de&&para!==de+1){ var it=RF.itens.splice(de,1)[0]; RF.itens.splice(para>de?para-1:para,0,it); } rfCalc(); }
+  document.addEventListener('pointermove',move); document.addEventListener('pointerup',fim); document.addEventListener('pointercancel',fim);
+}
 function rfConcSet(v){ RF.concentra=v==='1'; rfCalc(); }
 function rfTipoSet(t){ RF.tipo=t; if(!RF._balManual){ RF.bal=t==='sabor'?'leite':'none'; $('rfBal').value=RF.bal; } $('rfCardBox').style.visibility=t==='sabor'?'':'hidden'; rfCalc(); }
 /* ao salvar uma receita de sabor, o produto do cardápio nasce/acompanha: mesmo nome, receita = esta; "Não" só inativa */
@@ -1738,27 +1759,27 @@ function rfBuscaPinta(){ var O=$('rfO'); if(!O) return; var g=''; O.innerHTML=RF
 function rfEscolhe(k){ var o=RFB.ops[k]; if(!o) return; $('rfAdd').value=o.v; $('rfBtT').textContent=o.n; $('rfBtT').classList.remove('ph'); $('rfL').classList.remove('open'); $('rfG').focus(); }
 function rfBuscaTecla(e){ if(e.key==='ArrowDown'){ RFB.sel=Math.min(RFB.ops.length-1,RFB.sel+1); rfBuscaPinta(); e.preventDefault(); } else if(e.key==='ArrowUp'){ RFB.sel=Math.max(0,RFB.sel-1); rfBuscaPinta(); e.preventDefault(); } else if(e.key==='Enter'){ rfEscolhe(RFB.sel); e.preventDefault(); } else if(e.key==='Escape'){ $('rfL').classList.remove('open'); $('rfBt').focus(); } }
 document.addEventListener('click',function(e){ var L=$('rfL'); if(L&&!e.target.closest('.rfb')) L.classList.remove('open'); });
-function rfAdd(){ var v=$('rfAdd').value, g=numIn($('rfG').value); if(!v){ rfAbre(); return; } if(!g){ $('rfG').focus(); return; } RF.itens.push(v[0]==='i'?{insumo:v.slice(2),g:g}:{receita:v.slice(2),g:g}); $('rfG').value=''; $('rfAdd').value=''; $('rfBtT').textContent='Escolher ingrediente'; $('rfBtT').classList.add('ph'); rfCalc(); $('rfBt').focus(); }
+function rfAdd(){ var v=$('rfAdd').value, g=numIn($('rfG').value); if(!v){ rfAbre(); return; } if(!g){ $('rfG').focus(); return; } RF.itens.push(v[0]==='i'?{insumo:v.slice(2),g:g/rfFator()}:{receita:v.slice(2),g:g/rfFator()}); $('rfG').value=''; $('rfAdd').value=''; $('rfBtT').textContent='Escolher ingrediente'; $('rfBtT').classList.add('ph'); rfCalc(); $('rfBt').focus(); }
 function rfCalc(){
   if($('rfBal')&&$('rfBal').value!==RF.bal) RF.bal=$('rfBal').value;
+  rfAlvoOps(); var f=rfFator(), kgL=(RF_ALVO||rfBase())/1000;   /* f = quantas vezes a receita; kgL = kg da quantidade na tela */
   var tmp=Object.assign({},RF,{id:'__rf'}); D().receitas.push(tmp);
   var comp=SG.composicao('__rf'), ck=SG.custoReceitaKg('__rf'), b=SG.balanco('__rf'); D().receitas.pop();
-  var tot=comp.reduce(function(s,c){return s+c.custo;},0), fx=b.faixa, C=SG.BAL_COLS;
+  var fx=b.faixa, C=SG.BAL_COLS;
   var pc=function(k,v){ return k==='pod'||k==='pac'?SG.num(v,0):SG.pct(v,1); };
   var fxTxt=function(k){ return fx?(k==='pod'||k==='pac'?SG.num(fx.min[k],0)+'–'+SG.num(fx.max[k],0):SG.pct(fx.min[k],0)+'–'+SG.pct(fx.max[k],0)):''; };
   var h='<table class="dre"><thead><tr><th>Ingrediente</th><th class="num">g</th>'+C.map(function(c){return '<th class="num" title="'+(fx?'faixa '+fxTxt(c[0]):'')+'">'+c[1]+(fx?'<br><span style="font-weight:500;letter-spacing:0;text-transform:none">'+fxTxt(c[0])+'</span>':'')+'</th>';}).join('')+'<th class="num">Custo</th><th class="c" title="Entra no balanço? Desmarque para ingrediente que só conta no custo (ex.: café em infusão, que não fica na mistura)">Balanço</th><th></th></tr></thead><tbody>';
   if(!RF.itens.length) h+='<tr><td colspan="13" class="muted" style="padding:14px">Sem ingredientes. Adicione embaixo.</td></tr>';
   RF.itens.forEach(function(it,i){ var c=comp.filter(function(x){return x.item===it;})[0]||{}, l=b.itens.filter(function(x){return x.item===it;})[0]||{item:it,nome:c.nome||'?',g:+it.g||0,sem:false,fora:true};
-    h+='<tr'+(it.fora?' style="opacity:.55"':'')+'><td class="conta">'+esc(l.nome)+(it.fora?' <span class="mut">só custo</span>':'')+(l.sem?' <span class="bs sem" title="Cadastre a composição no insumo (biblioteca)">sem composição</span>':'')+(l.item.receita?' <span class="mut">sub-receita</span>':'')+'</td>'
-      + '<td class="num"><input class="inp num sm" style="width:60px" value="'+nv(l.g,1)+'" onchange="RF.itens['+i+'].g=numIn(this.value)||0;rfCalc()"></td>'
-      + C.map(function(cc){ var k=cc[0]; return '<td class="num'+(l.sem||it.fora?'':' bal-n')+'">'+(it.fora||l.sem?'—':(k==='pod'||k==='pac'?SG.num(l[k]*1,1):SG.num(l[k],1)))+'</td>'; }).join('')
-      + '<td class="num">'+SG.brl(c.custo||0)+'</td><td class="c"><input type="checkbox" '+(it.fora?'':'checked')+' onchange="RF.itens['+i+'].fora=!this.checked;rfCalc()" title="Entra no balanço"></td><td><button class="x-btn" title="Remover" onclick="RF.itens.splice('+i+',1);rfCalc()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button></td></tr>'; });
+    h+='<tr class="ing"'+(it.fora?' style="opacity:.55"':'')+'><td class="conta" title="'+esc(l.nome)+'"><span class="alca" title="Arraste para mudar a ordem" onpointerdown="rfArrasta(event,'+i+')"><svg viewBox="0 0 10 16" fill="currentColor"><circle cx="2.5" cy="3" r="1.3"/><circle cx="7.5" cy="3" r="1.3"/><circle cx="2.5" cy="8" r="1.3"/><circle cx="7.5" cy="8" r="1.3"/><circle cx="2.5" cy="13" r="1.3"/><circle cx="7.5" cy="13" r="1.3"/></svg></span>'+esc(l.nome)+(it.fora?' <span class="mut">só custo</span>':'')+(l.sem?' <span class="bs sem" title="Cadastre a composição no insumo (biblioteca)">sem composição</span>':'')+(l.item.receita?' <span class="mut">sub-receita</span>':'')+'</td>'
+      + '<td class="num"><input class="inp num sm" style="width:60px" value="'+nv(l.g*f,1)+'" onchange="RF.itens['+i+'].g=(numIn(this.value)||0)/rfFator();rfCalc()"></td>'
+      + C.map(function(cc){ var k=cc[0]; return '<td class="num'+(l.sem||it.fora?'':' bal-n')+'">'+(it.fora||l.sem?'—':SG.num(l[k]*f,1))+'</td>'; }).join('')
+      + '<td class="num">'+SG.brl((c.custo||0)*kgL)+'</td><td class="c"><input type="checkbox" '+(it.fora?'':'checked')+' onchange="RF.itens['+i+'].fora=!this.checked;rfCalc()" title="Entra no balanço"></td><td><button class="x-btn" title="Remover" onclick="RF.itens.splice('+i+',1);rfCalc()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button></td></tr>'; });
   if(RF.itens.length){
-    h+='<tr class="total" style="position:static"><td>Total (g)</td><td class="num">'+SG.num(b.peso,0)+'</td>'+C.map(function(cc){ var k=cc[0]; return '<td class="num">'+(k==='pod'||k==='pac'?SG.num(b.tot[k],0):SG.num(b.tot[k],0))+'</td>'; }).join('')+'<td class="num">'+SG.brl(tot)+'</td><td></td><td></td></tr>';
     var cs=function(k){ var st=b.status[k]; return st==='ok'?'cg':st==='baixo'?'amb':st==='alto'?'cr':''; };
-    h+='<tr class="pct"><td>% da mistura · POD e PAC por kg</td><td class="num">'+(b.rendG<b.peso?'rende '+SG.num(b.rendG,0):'')+'</td>'+C.map(function(cc){ var st=b.status[cc[0]]; return '<td class="num"><span class="'+cs(cc[0])+'" title="'+(st?(st==='ok'?'dentro da faixa':st==='baixo'?'abaixo da faixa':'acima da faixa'):'')+'">'+pc(cc[0],b.pct[cc[0]])+'</span></td>'; }).join('')+'<td class="num">'+SG.brl(ck)+'/kg</td><td></td><td></td></tr>';
-    h+='<tr class="stat"><td>Status · '+esc(SG.BAL_TIPOS[b.tipo])+'</td><td class="num">'+(fx?(b.sem.length?'<span class="mut">incompleto</span>':b.ok?'<span class="cg">ok</span>':'<span class="cr">revisar</span>'):'')+'</td>'+C.map(function(cc){ var st=b.status[cc[0]]; return '<td class="num">'+(st?'<span class="'+cs(cc[0])+'">'+st+'</span>':'')+'</td>'; }).join('')+'<td></td><td></td><td></td></tr>';
-    h+='<tr class="stat tmp"><td>Temperatura de serviço · −PAC ÷ 25</td><td></td>'+C.map(function(cc){ return '<td class="num">'+(cc[0]==='pac'?'<b style="color:var(--txt);font-size:12px;text-transform:none;letter-spacing:0">'+SG.num(b.temp,1)+' °C</b>':'')+'</td>'; }).join('')+'<td></td><td></td><td></td></tr>';
+    h+='<tr class="pct"><td title="POD e PAC por kg da mistura">% da mistura</td><td class="num" title="Peso total dos ingredientes">'+SG.num(b.peso*f,0)+'</td>'+C.map(function(cc){ var st=b.status[cc[0]]; return '<td class="num"><span class="'+cs(cc[0])+'" title="'+(st?(st==='ok'?'dentro da faixa':st==='baixo'?'abaixo da faixa':'acima da faixa'):'')+'">'+pc(cc[0],b.pct[cc[0]])+'</span></td>'; }).join('')+'<td class="num">'+SG.brl(ck)+'/kg</td><td></td><td></td></tr>';
+    h+='<tr class="stat"><td>Status · '+esc(SG.BAL_TIPOS[b.tipo])+'</td><td class="num">'+(fx?(b.sem.length?'<span class="mut">incompleto</span>':b.ok?'<span class="cg">ok</span>':'<span class="cr">revisar</span>'):'')+'</td>'+C.map(function(cc){ var st=b.status[cc[0]]; return '<td class="num">'+(st?'<span class="'+cs(cc[0])+'">'+st+'</span>':'')+'</td>'; }).join('')+'<td class="num" title="Custo da quantidade escolhida em Calcular para">'+(kgL===1?'':'<b style="color:var(--txt);text-transform:none;letter-spacing:0">'+SG.brl(ck*kgL)+'</b>')+'</td><td></td><td></td></tr>';
+    h+='<tr class="stat tmp"><td title="−PAC ÷ 25">Temperatura de serviço</td><td class="num"><b style="color:var(--txt);font-size:12px;text-transform:none;letter-spacing:0">'+SG.num(b.temp,1)+' °C</b></td><td colspan="11"></td></tr>';
   }
   h+='</tbody></table>';
   $('rfIt').innerHTML=h;
